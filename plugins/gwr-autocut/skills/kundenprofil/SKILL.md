@@ -2,7 +2,7 @@
 name: kundenprofil
 description: "This skill should be used to create, check or update a client's video CI profile: \"Kundenprofil anlegen\", \"neuer Kunde\", \"hier ist das CI-Handbuch\", \"CI von Kunde X\", \"Farben und Schriften von der Website übernehmen\", \"merk dir, dass Kunde X keine schnellen Schnitte mag\", or when a video briefing names a client that has no profile yet in the GWR-Videoschnitt workflow.\n"
 metadata:
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 
 # Kundenprofile

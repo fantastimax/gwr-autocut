@@ -2,7 +2,7 @@
 name: video-finalisieren
 description: "This skill should be used when a cut is approved and needs finishing: \"finalisieren\", \"Feinschliff\", \"Farbe und Ton machen\", \"Untertitel drauf\", \"exportieren\", \"fertig machen für Instagram/YouTube\", or after the final feedback round in the GWR-Videoschnitt workflow. Works in Adobe Premiere via MCP.\n"
 metadata:
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 
 # Finalisieren in Premiere
@@ -24,11 +24,15 @@ Ab hier wird in Premiere gearbeitet. Grundlage ist die importierte XML-Sequenz d
 6. **Untertitel** – mit `untertitel` aus dem finalen Schnittplan erzeugen: SRT in Premiere importieren bzw. für Social einbrennen.
 7. **Prüfdurchlauf** – nach jedem großen Schritt Standbilder an kritischen Stellen exportieren/ansehen, falls das MCP das kann.
 
+## 1b. Abgabeprüfung
+Vor dem Export den Prüf-Agenten **schnitt-pruefer** im Final-Modus beauftragen (sonst `pruefung.py <plan> --final --ziel-lufs <Ziel>` auf die exportierte Datei mit `--video`). Erst bei Urteil „Freigabe“ ausliefern.
+
 ## 2. Export
 - Formate aus dem Briefing; Standards in `export-formate.md`. Bei mehreren Kanälen (16:9 + 9:16) pro Format eigene Sequenz; Hochformat-Ausschnitte bewusst setzen (Motiv mittig, Safe Zones).
 - Export per MCP oder Nutzer exportiert manuell nach `export/`.
 - Exportierte Datei mit `ffprobe` prüfen: Auflösung, fps, Dauer, Ton vorhanden.
 
 ## 3. Abschluss
+- Nutzer bitten, die finale Sequenz als **Final Cut Pro XML** nach `export/final.xml` zu exportieren, und mit Skill `video-lernen` den ersten KI-Schnitt damit vergleichen – so wird der nächste erste Schnitt besser.
 - Kurzes Abschlussprotokoll in `feedback.md` (Version, Exporte, Besonderheiten).
 - Bewährte Looks/Einstellungen und Kundenwünsche im Kundenprofil festhalten (nach Rückfrage), damit der nächste Film für diesen Kunden schneller geht.

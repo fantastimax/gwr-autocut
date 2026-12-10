@@ -2,7 +2,7 @@
 
 Videoschnitt-Agent für Goodwillrun. Claude führt durch Briefing, sichtet Rohmaterial, schneidet einen ersten Schnitt, erzeugt bei Bedarf KI-Szenen oder komplette KI-Videos, arbeitet Feedback in Runden ein und finalisiert in Adobe Premiere.
 
-**Version 0.5.0.** Alle Skripte sind mit Testmaterial geprüft. Noch auf einem echten Rechner zu testen: Transkription mit Whisper, XML-Import in Premiere (inkl. Ducking-Keyframes), Premiere-MCP, Higgsfield-Generierung, Gesichtserkennung beim Reframing.
+**Version 0.6.0.** Alle Skripte sind mit Testmaterial geprüft. Noch auf einem echten Rechner zu testen: Transkription mit Whisper, XML-Import in Premiere (inkl. Ducking-Keyframes), Premiere-MCP, Higgsfield-Generierung, Gesichtserkennung beim Reframing.
 
 ## So arbeitet man damit
 Einfach in Claude schreiben, z. B.:
@@ -32,7 +32,15 @@ Ablauf: **Wo & woran (neues Projekt / fortsetzen / bestehende Premiere-Datei) �
 | untertitel | SRT/VTT/ASS aus dem Schnitt, Social-Stil mit Wort-Hervorhebung, Einbrennen |
 | reframing | 16:9 → 9:16 / 4:5 / 1:1 mit Gesichts- und Bewegungsverfolgung |
 | referenz-analyse | Beispielvideo vermessen: Schnittrhythmus, Look, Palette, Lautheit, Sprechtempo |
-| video-finalisieren | Lumetri, Pegel, Grafik, Untertitel, Export in Premiere |
+| video-finalisieren | Lumetri, Pegel, Grafik, Untertitel, Abgabeprüfung, Export in Premiere |
+| video-lernen | KI-Schnitt mit finaler Fassung vergleichen, Regeln agenturweit oder pro Kunde lernen, Trends über Projekte |
+
+## Prüf-Agent
+Der Agent **schnitt-pruefer** kontrolliert jede neue Schnittversion unabhängig, bevor sie gezeigt wird, und die Abgabefassung vor dem Export.
+
+## Ergänzende Plugins (optional)
+- **Adobe**: Enhance Speech für schwierige Sprachaufnahmen, Adobe Stock als Ersatz für fehlende Szenen
+- **Remotion**: aufwendige Motion Graphics (Infografiken, Logo-Animationen, Kinetic Type)
 
 ## Einrichtung (einmal pro Rechner)
 In Claude sagen: **„Richte den Videoschnitt ein“** – der Setup-Skill prüft alles und hilft beim Installieren. Benötigt:
@@ -55,6 +63,8 @@ Pro Kunde ein Profil (CI-Farben, Schriften, Logos, Look, Untertitelstil, Claim, 
 |---|---|
 | `scripts/doctor.py` | Systemcheck |
 | `scripts/kundenprofil.py` | Kundenprofile: Ort, anlegen, zeigen, Farben aus Logo/PDF |
+| `scripts/pruefung.py` | Qualitätsprüfung: Blitzer, Jump Cuts, Schwarzbild, Standbild, Lautheit, Untertitel, Schnitt-Kontaktbogen |
+| `scripts/lernen.py` | Premiere-XML einlesen, mit KI-Schnitt vergleichen, Lernstatistik, gelernte Regeln |
 | `scripts/projekt.py` | Projekte-Ordner, zuletzt bearbeitete Projekte, Status, Premiere-Dateien finden, Projekt anlegen (auch in bestehende .prproj) |
 | `scripts/neues_projekt.py` | Projektordner-Struktur anlegen |
 | `scripts/briefing.py` | Fragebogen-Antworten speichern (mit Standardwerten je Videotyp), Ablaufplan erzeugen |

@@ -2,7 +2,7 @@
 name: motion-graphics
 description: "This skill should be used when animated graphics are needed: \"Bauchbinde\", \"animierter Titel\", \"Kennzahl einblenden\", \"Endcard\", \"Motion Graphics\", \"Text-Animation\", \"Callout/Stichwort einblenden\", \"Grafik wie im Referenzvideo\", or when the cut plan has markers for lower thirds or titles.\n"
 metadata:
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 
 # Motion Graphics
@@ -39,6 +39,13 @@ Neue HTML-Datei in `grafik/vorlagen/` des Projekts schreiben (Vorlagen im Plugin
 - Daten über `window.DATEN`, Länge über `window.DAUER`; Ein- und Ausblendung innerhalb der Dauer.
 - Schriften: Systemschriften oder lokal eingebundene Dateien (`@font-face` mit relativem Pfad).
 Für Logos/Bilder Pfade in die Daten geben – sie werden automatisch eingebunden.
+
+## Aufwendige Animationen: Remotion
+Für alles, was über die Vorlagen hinausgeht – animierte Infografiken und Diagramme, Karten, Logo-Animationen, Kinetic Typography, Partikel, 3D, ganze Erklär-Sequenzen – Remotion nutzen, falls das Remotion-Plugin installiert ist (zuerst dessen Skill `remotion-best-practices` lesen; Erstellen mit `remotion-create`, Vorschau mit `remotion-studio`, Export mit `remotion-render`).
+- Projekt unter `grafik/remotion/` anlegen; Kunden-CI (Farben, Schriften, Logo) aus dem Kundenprofil übernehmen.
+- Format und fps = Sequenz. Overlay-Grafiken **mit Transparenz** rendern (ProRes 4444 mit Alpha, `.mov`); Vollbild-Sequenzen als normales MP4.
+- Ergebnis nach `grafik/` und wie jede Grafik als Überlagerung (`an`/`versatz`) oder Hauptspur-Segment in den Schnittplan.
+- Faustregel: Vorlage reicht → `grafik.py` (schneller); eigene Bewegungsidee oder Daten → Remotion.
 
 ## Gestaltung
 - Weniger ist mehr: Grafiken stützen die Aussage, sie konkurrieren nicht mit dem Bild.

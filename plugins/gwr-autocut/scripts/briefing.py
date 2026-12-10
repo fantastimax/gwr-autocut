@@ -187,10 +187,12 @@ def ablauf(b: dict, projekt: Path) -> list[tuple[str, str, str]]:
     if b.get("premiere_projekt"):
         s.append(("Sequenz in bestehende Premiere-Datei importieren", "video-schnitt",
                   Path(b["premiere_projekt"]).name + " – nichts darin überschreiben"))
+    s.append(("Qualitätsprüfung durch Prüf-Agent", "schnitt-pruefer", "vor jeder Übergabe"))
     s.append(("Vorschau + XML → Feedback einholen", "video-schnitt", "Timecode-Feedback"))
     s.append(("Feedbackrunden", "video-feedback", "bis Abnahme"))
     s.append(("Finalisieren & Export", "video-finalisieren", ", ".join(b.get("abgabe", {}).get("exporte", [])) or
               ", ".join(formate)))
+    s.append(("Aus der Abgabe lernen (KI-Schnitt vs. final)", "video-lernen", "finale Sequenz als XML exportieren"))
     return s
 
 

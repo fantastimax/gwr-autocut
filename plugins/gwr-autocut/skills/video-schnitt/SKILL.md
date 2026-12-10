@@ -2,17 +2,20 @@
 name: video-schnitt
 description: "This skill should be used to create a cut: \"mach den ersten Schnitt\", \"Grobschnitt\", \"schneide die Versprecher raus\", \"finde die lustigsten Szenen\", \"bau das Video nach Storyboard\", \"Highlights aus dem Podcast\", or after footage was logged / AI clips were generated in the GWR-Videoschnitt workflow. Produces a versioned cut plan, a timecoded preview MP4 and a Premiere XML sequence.\n"
 metadata:
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 
 # Schnitt erstellen
 
 Der Schnitt entsteht als **Schnittplan** (JSON), nicht durch Klicken in Premiere. Format: `${CLAUDE_PLUGIN_ROOT}/references/schnittplan-format.md` – vor dem ersten Plan lesen. Handwerk: `${CLAUDE_PLUGIN_ROOT}/references/schnittregeln.md` – immer anwenden. Kunden-CI: Profil des Kunden (`kundenprofil.py zeigen <kürzel>`) – im Plan oben `"kunde": "<kürzel>"` setzen.
 
+## Gelernte Regeln zuerst
+`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/lernen.py regeln --kunde <kürzel>` lesen und anwenden (Kundenregeln vor Agenturregeln, Briefing vor beidem).
+
 ## Grundlagen
 - Voraussetzung: `briefing.md` und Analyse (`analyse/…`) bzw. generierte Clips in `generiert/` (vorher `analyse.py` darüber laufen lassen).
 - Zeiten nur aus den Analysedaten nehmen (`woerter.tsv`, `szenen.json`, Frame-Zeitmarken) – nie schätzen.
-- Fehlende Szenen als `platzhalter` einplanen, nicht weglassen.
+- Fehlende Szenen als `platzhalter` einplanen, nicht weglassen. Ersatz-Optionen später: KI-Szene (`ki-video`) oder echtes Stock-Material aus Adobe Stock (Skill `adobe-stock-search-and-license`, falls das Adobe-Plugin installiert ist – suchen und Vorschauen zeigen ist kostenlos, **lizenzieren nur nach Freigabe**).
 - Erste Version heißt `schnittplan/v001.json`; jede weitere Änderung = neue Datei.
 
 ## Vorgehen nach Videotyp
@@ -60,6 +63,12 @@ python3 ${CLAUDE_PLUGIN_ROOT}/scripts/schnittplan.py xml      schnittplan/v001.j
 2. `v001.md` lesen: Ergibt der Text hintereinander Sinn? Länge passt zum Briefing?
 3. Vorschau erzeugen; an 3–5 kritischen Schnittstellen Standbilder ziehen und ansehen.
 4. XML erzeugen. Steht in `briefing.json` ein `premiere_projekt`: die Sequenz in **diese** Datei importieren (per MCP: Projekt öffnen, XML importieren; sonst Nutzer: Datei öffnen > Datei > Importieren). Nichts Bestehendes darin ändern. Sind Premiere-Werkzeuge verfügbar: XML importieren und Sequenz öffnen (siehe `${CLAUDE_PLUGIN_ROOT}/references/premiere-mcp.md`). Sonst dem Nutzer sagen: Premiere > Datei > Importieren > `export/v001.xml`.
+
+## Qualitätsprüfung vor der Übergabe (Pflicht)
+Jede neue Version wird unabhängig geprüft, bevor der Nutzer sie sieht:
+- Ist der Agent **schnitt-pruefer** verfügbar: ihn mit Projektordner und Plan beauftragen (er hat den Schnitt nicht gemacht und prüft mit frischem Blick).
+- Sonst selbst: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/pruefung.py schnittplan/v001.json` und die Schnitt-Kontaktbögen (`analyse/pruefung_v001_schnitte_*.jpg`) Bild für Bild ansehen.
+Fehler beheben (neue Version), Warnungen beheben oder begründet stehen lassen, dann erst übergeben. Offene Hinweise in der Übergabe nennen.
 
 ## Übergabe an den Nutzer
 Kurz und konkret:

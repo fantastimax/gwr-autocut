@@ -2,7 +2,7 @@
 name: referenz-analyse
 description: "This skill should be used when the user shares an example video to imitate: \"so soll es aussehen\", \"hier ist ein Referenzvideo\", \"schneide im Stil von\", \"analysiere dieses Video\", \"wie ist das geschnitten?\", or pastes a YouTube/Instagram/Vimeo link as reference in the GWR-Videoschnitt workflow.\n"
 metadata:
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 
 # Referenz-Analyse

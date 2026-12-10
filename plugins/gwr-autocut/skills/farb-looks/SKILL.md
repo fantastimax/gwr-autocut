@@ -2,7 +2,7 @@
 name: farb-looks
 description: "This skill should be used for colour work: \"Farbkorrektur\", \"Color Grading\", \"Look anwenden\", \"warmer Look\", \"Clips farblich angleichen\", \"das Material ist zu dunkel/blass\", \"LUT\", \"wie der Look im Referenzvideo\", or when footage from different cameras must match in the GWR-Videoschnitt workflow.\n"
 metadata:
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 
 # Farbe & Looks

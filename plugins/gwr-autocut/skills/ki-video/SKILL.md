@@ -2,7 +2,7 @@
 name: ki-video
 description: "This skill should be used when video content should be AI-generated: \"erstelle ein komplett KI-generiertes Video nach Script\", \"generier mir diese Szene\", \"KI-Szene einsetzen\", \"mach daraus ein KI-Video\", \"Voiceover generieren\", \"Animatic\", or when the briefing sets material to \"ki\" or \"mix\" in the GWR-Videoschnitt workflow. Uses the Higgsfield connector for images, video and audio.\n"
 metadata:
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 
 # KI-Video (komplett generiert oder Mix)

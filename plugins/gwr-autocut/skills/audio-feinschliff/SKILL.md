@@ -2,7 +2,7 @@
 name: audio-feinschliff
 description: "This skill should be used when the audio of footage needs cleaning or levelling: \"Ton verbessern\", \"Rauschen entfernen\", \"Brummen weg\", \"Stimme klarer\", \"Lautstärke angleichen\", \"Wind/Lüfter im Ton\", \"wie laut ist das Video?\", or as a standard step before the first cut of interviews, vlogs and podcasts.\n"
 metadata:
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 
 # Audio-Feinschliff
@@ -32,6 +32,11 @@ Bereinigt den Ton **vor** dem Schnitt, damit Vorschau und Premiere-Sequenz schon
 python3 ${CLAUDE_PLUGIN_ROOT}/scripts/audio.py messen export/final.mp4
 ```
 Zielwerte: Social/Web ≈ −14 LUFS, YouTube −14, TV −23; True Peak ≤ −1 dBTP. Gehört in die Finalisierung.
+
+## Schwierige Aufnahmen: Adobe Enhance Speech
+Ist das Adobe-Plugin installiert, gibt es für stark verrauschte oder verhallte Sprache den Skill `adobe-cleanup-audio` (Adobe Enhance Speech). Er ist deutlich stärker als die lokalen Filter, klingt aber bei Musik/Atmo unnatürlich – nur für Sprache nutzen.
+- Die Datei wird dafür zu Adobe hochgeladen: bei vertraulichem Kundenmaterial vorher kurz fragen.
+- Ergebnis nach `aufbereitet/<clip>_enhanced.mov` legen (gleiche Zeiten) und im Schnittplan als Quelle eintragen. Danach mit `audio.py messen` die Lautheit prüfen und ggf. `audio.py aufbereiten --nur … --profil musik` nur zum Angleichen nachschalten.
 
 ## Grenzen
 - Stark verhallte Räume oder übersteuerte Aufnahmen lassen sich nur begrenzt retten – offen sagen.
