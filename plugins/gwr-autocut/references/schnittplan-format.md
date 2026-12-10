@@ -1,0 +1,76 @@
+# Schnittplan-Format (schnittplan/vNNN.json)
+
+Der Schnittplan ist die einzige Wahrheit über den Schnitt. Vorschau, Premiere-XML und Tabelle werden daraus erzeugt. Jede Version bekommt eine neue Datei (`v001.json`, `v002.json` …), alte Versionen werden nie überschrieben.
+
+Alle Zeiten in **Sekunden** (Dezimalzahlen). Pfade relativ zum Projektordner.
+
+```json
+{
+  "projekt": "Imagefilm Bäckerei Schmitz",
+  "kunde": "baeckerei-schmitz",
+  "version": 2,
+  "sequenz": {"breite": 1920, "hoehe": 1080, "fps": 25},
+  "notizen": "v2: Intro gekürzt, Musik leiser (Feedback Runde 1).",
+  "hauptspur": [
+    {"id": "s01", "quelle": "material/A001.mp4", "in": 12.34, "out": 18.90, "grund": "Starker Einstieg, Inhaber lacht"},
+    {"id": "s02", "quelle": "material/A001.mp4", "in": 21.10, "out": 27.45, "ton": true, "pegel_db": 0},
+    {"id": "s03", "quelle": "generiert/szene03.mp4", "in": 0, "out": 4.0, "grund": "KI-Szene Drohnenflug"},
+    {"id": "s04", "platzhalter": "Totale Backstube im Morgenlicht", "dauer": 3.0},
+    {"id": "s05", "quelle": "grafik/endcard.png", "dauer": 2.5}
+  ],
+  "ueberlagerungen": [
+    {"id": "b01", "quelle": "material/B014.mp4", "in": 3.0, "out": 6.2, "an": "s02", "versatz": 1.0,
+     "spur": 2, "ton": false, "grund": "Hände im Teig während er über Handwerk spricht"},
+    {"id": "g01", "quelle": "grafik/logo.png", "dauer": 3.0, "start": 0.5, "spur": 3,
+     "rahmen": {"x": 0.75, "y": 0.80, "breite": 0.2}}
+  ],
+  "ton": [
+    {"id": "m01", "quelle": "musik/track.mp3", "in": 0, "start": 0, "pegel_db": -20,
+     "einblenden": 1.0, "ausblenden": 2.5, "spur": 3}
+  ],
+  "marker": [
+    {"zeit": 12.0, "text": "Bauchbinde: Peter Schmitz, Bäckermeister"}
+  ]
+}
+```
+
+## Felder
+
+**kunde** – Kürzel des Kundenprofils. Liefert Standard-Look, Untertitelstil, Grafik-CI und Schreibweisen.
+
+**hauptspur** – Segmente laufen lückenlos hintereinander auf V1 (+ Originalton A1/A2). Position auf der Timeline ergibt sich aus der Reihenfolge.
+- `quelle` + `in`/`out`: Ausschnitt aus einem Video.
+- `quelle` (Bild) + `dauer`: Standbild.
+- `platzhalter` + `dauer`: noch fehlende Szene (Vorschau zeigt Texttafel, Premiere bekommt einen Marker).
+- `ton` (Standard `true`), `pegel_db` (Standard 0).
+- `grund`: kurz, warum dieses Material gewählt wurde. Pflicht beim ersten Schnitt; hilft in Feedbackrunden.
+
+**ueberlagerungen** – B-Roll, Grafiken, Logos auf V2, V3 …
+- Startzeit entweder absolut mit `start` oder relativ zu einem Hauptspur-Segment mit `an` (+ `versatz`). **`an` bevorzugen**: Dann wandert die B-Roll mit, wenn sich davor etwas ändert.
+- `rahmen` (optional, relativ 0–1): Position/Breite, z. B. für Logos. Ohne `rahmen` = bildfüllend.
+- `ton` Standard `false`.
+
+**ton** – Musik und Sounds. `start` oder `an`/`versatz`, `pegel_db`, `einblenden`/`ausblenden` (Sekunden, nur Vorschau). Musik wird automatisch am Videoende gekappt. In Premiere landen Tonspuren auf A4/A5 (spur 3), A6/A7 (spur 4) …
+
+**marker** – Hinweise für die Finalisierung (Bauchbinden, Textideen, offene Fragen).
+
+## Farbe & Ducking
+- `sequenz.look` bzw. Segment-`look`: Name eines Looks (`gwr_warm`, `filmisch` …) oder Pfad zu einer `.cube`-Datei; `"aus"` schaltet ab.
+- Segment-`farbe`: `{"helligkeit": 0.05, "kontrast": 1.1, "saettigung": 1.05, "gamma": 1.0}` zum Angleichen.
+- Ton-`ducking`: `{"unter_sprache_db": -24, "ohne_sprache_db": -12, "rampe": 0.4}` (oder `true`). Musik wird unter Sprache automatisch abgesenkt; Premiere-XML bekommt Pegel-Keyframes.
+Look/Farbe wirken in der Vorschau; in Premiere werden sie in der Finalisierung per Lumetri umgesetzt.
+
+## Werkzeuge
+
+```
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/schnittplan.py pruefen  schnittplan/v002.json
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/schnittplan.py tabelle  schnittplan/v002.json -o schnittplan/v002.md
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/schnittplan.py vorschau schnittplan/v002.json
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/schnittplan.py xml      schnittplan/v002.json
+```
+(Windows: `python` statt `python3`.)
+
+`pruefen` meldet fehlende Dateien, In/Out außerhalb des Clips, kaputte `an`-Verweise und – wenn ein Transkript existiert – **Schnitte mitten im Wort**. Eine Version gilt erst als fertig, wenn `pruefen` ohne Fehler und ohne Wort-Warnungen durchläuft.
+
+## Noch nicht im Plan abgebildet
+Blenden/Übergänge, Keyframe-Animationen (Zoom/Position), Speed-Ramps. Untertitel entstehen separat (Skill `untertitel`). Diese passieren in der Finalisierung in Premiere (per MCP oder von Hand) und werden als `marker` vorgemerkt.

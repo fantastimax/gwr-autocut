@@ -1,0 +1,14 @@
+{
+  "name": "gwr-plugins",
+  "description": "Claude-Plugins von GOODWILLRUN",
+  "owner": {
+    "name": "Max Exner (GOODWILLRUN)"
+  },
+  "plugins": [
+    {
+      "name": "gwr-autocut",
+      "source": "./plugins/gwr-autocut",
+      "description": "Videoschnitt-Agent: Fragebogen, Material sichten, Grobschnitt, KI-Szenen, Untertitel, Motion Graphics, Musik, Sounddesign, Looks, Reframing, Feedbackrunden und Finalisierung in Adobe Premiere."
+    }
+  ]
+}

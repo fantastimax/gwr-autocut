@@ -1,0 +1,34 @@
+---
+name: video-finalisieren
+description: "This skill should be used when a cut is approved and needs finishing: \"finalisieren\", \"Feinschliff\", \"Farbe und Ton machen\", \"Untertitel drauf\", \"exportieren\", \"fertig machen für Instagram/YouTube\", or after the final feedback round in the GWR-Videoschnitt workflow. Works in Adobe Premiere via MCP.\n"
+metadata:
+  version: "0.5.0"
+---
+
+# Finalisieren in Premiere
+
+Ab hier wird in Premiere gearbeitet. Grundlage ist die importierte XML-Sequenz der abgenommenen Version. Anbindung: `${CLAUDE_PLUGIN_ROOT}/references/premiere-mcp.md`. Kunden-CI: Kundenprofil (Skill `kundenprofil`). Formate: `${CLAUDE_PLUGIN_ROOT}/references/export-formate.md`.
+
+## 0. Vorbereitung
+- Prüfen, ob Premiere-Werkzeuge verfügbar sind und die Verbindung steht (lesende Abfrage zuerst).
+- Mit `premiere_projekt` im Briefing in genau dieser Datei arbeiten, sonst in einem neuen Premiere-Projekt im Ordner `export/`.
+- Sequenz der abgenommenen Version importieren/öffnen; Nutzer bitten, das Projekt zu speichern, bevor automatische Änderungen starten.
+- Ohne MCP: eine Checkliste für die manuelle Finalisierung aus den Punkten unten erstellen und die Arbeit dem Nutzer übergeben.
+
+## 1. Checkliste (in dieser Reihenfolge, jeweils kurz bestätigen lassen bei größeren Eingriffen)
+1. **Marker abarbeiten** – alle `marker` aus dem Schnittplan (Bauchbinden, Texte, offene Punkte).
+2. **Übergänge** – nur wo sinnvoll (Blende am Anfang/Ende, weiche Szenenwechsel); harte Schnitte sind Standard.
+3. **Ton** – Ducking-Keyframes prüfen (sonst Essential Sound > Ducking), Ziel-Lautheit laut Exportformat, keine Übersteuerung. Nach dem Export mit `audio.py messen` kontrollieren (Skill `audio-feinschliff`).
+4. **Farbe** – die im Plan gesetzte LUT in Lumetri laden (Dateien im Plugin-Ordner `looks/`), Angleichungswerte aus `analyse/farbangleichung.json` nachziehen, Hauttöne prüfen (Skill `farb-looks`).
+5. **Grafik** – die gerenderten Grafiken aus `grafik/` liegen bereits auf V2/V3. Fehlende per `motion-graphics` nachbauen. Namen/Schreibweisen bestätigen lassen.
+6. **Untertitel** – mit `untertitel` aus dem finalen Schnittplan erzeugen: SRT in Premiere importieren bzw. für Social einbrennen.
+7. **Prüfdurchlauf** – nach jedem großen Schritt Standbilder an kritischen Stellen exportieren/ansehen, falls das MCP das kann.
+
+## 2. Export
+- Formate aus dem Briefing; Standards in `export-formate.md`. Bei mehreren Kanälen (16:9 + 9:16) pro Format eigene Sequenz; Hochformat-Ausschnitte bewusst setzen (Motiv mittig, Safe Zones).
+- Export per MCP oder Nutzer exportiert manuell nach `export/`.
+- Exportierte Datei mit `ffprobe` prüfen: Auflösung, fps, Dauer, Ton vorhanden.
+
+## 3. Abschluss
+- Kurzes Abschlussprotokoll in `feedback.md` (Version, Exporte, Besonderheiten).
+- Bewährte Looks/Einstellungen und Kundenwünsche im Kundenprofil festhalten (nach Rückfrage), damit der nächste Film für diesen Kunden schneller geht.

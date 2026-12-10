@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!-- BESCHREIBUNG: Bauchbinde mit Name + Funktion, Akzentbalken. Daten: name, titel, position (links|rechts), stil{akzent,schrift,text,flaeche} -->
+<html lang="de"><head><meta charset="utf-8">
+<style>
+  :root { --akzent:#FFD400; --text:#FFFFFF; --flaeche:rgba(17,17,17,.85); --schrift:"Inter","Helvetica Neue",Arial,sans-serif; }
+  html,body { margin:0; width:100vw; height:100vh; overflow:hidden; font-family:var(--schrift); }
+  .box { position:absolute; bottom:12vh; left:6vw; display:flex; align-items:stretch; }
+  .rechts .box { left:auto; right:6vw; flex-direction:row-reverse; }
+  .balken { width:max(6px,.45vw); background:var(--akzent); transform-origin:bottom; }
+  .inhalt { background:var(--flaeche); padding:1.6vh 2vw 1.8vh; overflow:hidden; }
+  .name { color:var(--text); font-weight:700; font-size:4.2vh; line-height:1.1; white-space:nowrap; }
+  .titel { color:var(--akzent); font-weight:500; font-size:2.6vh; margin-top:.6vh; white-space:nowrap; }
+</style></head>
+<body><div id="wurzel"><div class="box"><div class="balken" id="balken"></div>
+<div class="inhalt" id="inhalt"><div class="name" id="name"></div><div class="titel" id="titel"></div></div></div></div>
+<script>
+  const D = window.DATEN || {}, S = D.stil || {}, T = window.DAUER || 4;
+  const r = document.documentElement.style;
+  if (S.akzent) r.setProperty('--akzent', S.akzent);
+  if (S.text) r.setProperty('--text', S.text);
+  if (S.flaeche) r.setProperty('--flaeche', S.flaeche);
+  if (S.schrift) r.setProperty('--schrift', `"${S.schrift}", "Helvetica Neue", Arial, sans-serif`);
+  if (D.position === 'rechts') document.getElementById('wurzel').className = 'rechts';
+  document.getElementById('name').textContent = D.name || 'Vorname Nachname';
+  document.getElementById('titel').textContent = D.titel || 'Funktion';
+  const klemm = x => Math.min(1, Math.max(0, x));
+  const aus = x => 1 - Math.pow(1 - x, 3);        // easeOutCubic
+  const ein = x => x * x * x;                     // easeInCubic
+  const b = document.getElementById('balken'), i = document.getElementById('inhalt');
+  window.setzeZeit = t => {
+    const rein = aus(klemm(t / 0.35)), text = aus(klemm((t - 0.2) / 0.5));
+    const raus = ein(klemm((t - (T - 0.45)) / 0.45));
+    b.style.transform = `scaleY(${rein * (1 - raus)})`;
+    const seite = D.position === 'rechts' ? 1 : -1;
+    i.style.clipPath = `inset(0 ${D.position === 'rechts' ? 0 : (1 - text) * 100}% 0 ${D.position === 'rechts' ? (1 - text) * 100 : 0}%)`;
+    i.style.opacity = 1 - raus;
+    i.style.transform = `translateX(${seite * raus * 3}vw)`;
+  };
+  window.setzeZeit(0);
+</script></body></html>

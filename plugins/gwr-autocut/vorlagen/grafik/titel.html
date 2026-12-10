@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!-- BESCHREIBUNG: Großer Titel mit Untertitel, Wort-für-Wort-Einblendung. Daten: titel, untertitel, ausrichtung (mitte|links), stil{...} -->
+<html lang="de"><head><meta charset="utf-8">
+<style>
+  :root { --akzent:#FFD400; --text:#FFFFFF; --schrift:"Inter","Helvetica Neue",Arial,sans-serif; }
+  html,body { margin:0; width:100vw; height:100vh; overflow:hidden; font-family:var(--schrift); }
+  .rahmen { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:0 8vw; }
+  .links .rahmen { align-items:flex-start; text-align:left; }
+  .titel { color:var(--text); font-weight:800; font-size:min(9vh,9vw); line-height:1.05; letter-spacing:-.02em; text-shadow:0 .3vh 2vh rgba(0,0,0,.35); }
+  .titel span { display:inline-block; margin-right:.25em; }
+  .linie { height:max(4px,.5vh); background:var(--akzent); width:12vw; margin:2.4vh 0; transform-origin:left; }
+  .untertitel { color:var(--text); font-weight:500; font-size:min(3.4vh,4vw); opacity:.92; }
+</style></head>
+<body><div id="wurzel"><div class="rahmen"><div class="titel" id="titel"></div><div class="linie" id="linie"></div><div class="untertitel" id="unter"></div></div></div>
+<script>
+  const D = window.DATEN || {}, S = D.stil || {}, T = window.DAUER || 4;
+  const r = document.documentElement.style;
+  if (S.akzent) r.setProperty('--akzent', S.akzent);
+  if (S.text) r.setProperty('--text', S.text);
+  if (S.schrift) r.setProperty('--schrift', `"${S.schrift}", "Helvetica Neue", Arial, sans-serif`);
+  if (D.ausrichtung === 'links') document.getElementById('wurzel').className = 'links';
+  const tEl = document.getElementById('titel');
+  (D.titel || 'Ein starker Titel').split(/\s+/).forEach(w => { const s = document.createElement('span'); s.textContent = w; tEl.appendChild(s); });
+  document.getElementById('unter').textContent = D.untertitel || '';
+  if (!D.untertitel) document.getElementById('linie').style.display = 'none';
+  const klemm = x => Math.min(1, Math.max(0, x)), aus = x => 1 - Math.pow(1 - x, 3), ein = x => x * x;
+  const woerter = [...tEl.children], linie = document.getElementById('linie'), unter = document.getElementById('unter');
+  window.setzeZeit = t => {
+    const raus = ein(klemm((t - (T - 0.5)) / 0.5));
+    woerter.forEach((w, n) => {
+      const p = aus(klemm((t - n * 0.09) / 0.45));
+      w.style.opacity = p * (1 - raus);
+      w.style.transform = `translateY(${(1 - p) * 4 - raus * 2}vh)`;
+    });
+    const ab = woerter.length * 0.09 + 0.15;
+    linie.style.transform = `scaleX(${aus(klemm((t - ab) / 0.4)) * (1 - raus)})`;
+    unter.style.opacity = aus(klemm((t - ab - 0.15) / 0.4)) * (1 - raus);
+  };
+  window.setzeZeit(0);
+</script></body></html>

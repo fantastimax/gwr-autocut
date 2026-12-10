@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!-- BESCHREIBUNG: Social-Stichwort/Callout, das aufpoppt (z. B. Kernbegriff, Emoji, Hinweis). Daten: text, position (oben|mitte|unten), stil{...} -->
+<html lang="de"><head><meta charset="utf-8">
+<style>
+  :root { --akzent:#FFD400; --dunkel:#111111; --schrift:"Inter","Helvetica Neue",Arial,sans-serif; }
+  html,body { margin:0; width:100vw; height:100vh; overflow:hidden; font-family:var(--schrift); }
+  .rahmen { position:absolute; left:0; right:0; display:flex; justify-content:center; }
+  .chip { background:var(--akzent); color:var(--dunkel); font-weight:800; font-size:min(5vh,6.5vw); padding:1.2vh 2.4vw; border-radius:1.4vh; box-shadow:0 1vh 3vh rgba(0,0,0,.3); white-space:nowrap; }
+</style></head>
+<body><div class="rahmen" id="rahmen"><div class="chip" id="chip"></div></div>
+<script>
+  const D = window.DATEN || {}, S = D.stil || {}, T = window.DAUER || 2.5;
+  const r = document.documentElement.style;
+  if (S.akzent) r.setProperty('--akzent', S.akzent);
+  if (S.flaeche) r.setProperty('--dunkel', S.flaeche);
+  if (S.schrift) r.setProperty('--schrift', `"${S.schrift}", "Helvetica Neue", Arial, sans-serif`);
+  const pos = { oben: '14vh', mitte: '45vh', unten: '68vh' }[D.position || 'oben'];
+  document.getElementById('rahmen').style.top = pos;
+  const c = document.getElementById('chip');
+  c.textContent = D.text || 'Stichwort';
+  const klemm = x => Math.min(1, Math.max(0, x));
+  const feder = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.cos(x * 4.5 * Math.PI) * Math.exp(-x * 6); // Überschwinger
+  window.setzeZeit = t => {
+    const rein = feder(klemm(t / 0.6)), raus = klemm((t - (T - 0.25)) / 0.25);
+    c.style.transform = `scale(${rein * (1 - raus)}) rotate(${(1 - klemm(t / 0.4)) * -4}deg)`;
+    c.style.opacity = klemm(t / 0.1) * (1 - raus);
+  };
+  window.setzeZeit(0);
+</script></body></html>

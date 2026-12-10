@@ -1,0 +1,69 @@
+---
+name: video-schnitt
+description: "This skill should be used to create a cut: \"mach den ersten Schnitt\", \"Grobschnitt\", \"schneide die Versprecher raus\", \"finde die lustigsten Szenen\", \"bau das Video nach Storyboard\", \"Highlights aus dem Podcast\", or after footage was logged / AI clips were generated in the GWR-Videoschnitt workflow. Produces a versioned cut plan, a timecoded preview MP4 and a Premiere XML sequence.\n"
+metadata:
+  version: "0.5.0"
+---
+
+# Schnitt erstellen
+
+Der Schnitt entsteht als **Schnittplan** (JSON), nicht durch Klicken in Premiere. Format: `${CLAUDE_PLUGIN_ROOT}/references/schnittplan-format.md` – vor dem ersten Plan lesen. Handwerk: `${CLAUDE_PLUGIN_ROOT}/references/schnittregeln.md` – immer anwenden. Kunden-CI: Profil des Kunden (`kundenprofil.py zeigen <kürzel>`) – im Plan oben `"kunde": "<kürzel>"` setzen.
+
+## Grundlagen
+- Voraussetzung: `briefing.md` und Analyse (`analyse/…`) bzw. generierte Clips in `generiert/` (vorher `analyse.py` darüber laufen lassen).
+- Zeiten nur aus den Analysedaten nehmen (`woerter.tsv`, `szenen.json`, Frame-Zeitmarken) – nie schätzen.
+- Fehlende Szenen als `platzhalter` einplanen, nicht weglassen.
+- Erste Version heißt `schnittplan/v001.json`; jede weitere Änderung = neue Datei.
+
+## Vorgehen nach Videotyp
+
+**Talking Head / Interview / Statement**
+1. Transkript komplett lesen, Kernaussagen markieren.
+2. Aus `woerter.tsv` die Sätze in der besten Fassung wählen, Versprecher/Füllwörter/Neuansätze herausschneiden → viele kurze Hauptspur-Segmente aus demselben Clip.
+3. Jump Cuts mit B-Roll (`ueberlagerungen` mit `an`) überdecken, wenn passendes Material im Logbuch steht.
+
+**Podcast / Videopodcast – Highlights**
+1. Ganze Transkripte lesen; Kandidaten mit Zeitbereich, Zitat und Begründung sammeln (Kriterien in den Schnittregeln).
+2. Kontext prüfen (versteht man es ohne Vorwissen?), Kontaktbogen für Mimik/Lacher prüfen.
+3. Top-Kandidaten kurz als Liste vorschlagen; danach pro Highlight einen eigenen Plan (`schnittplan/highlight01_v001.json` …).
+
+**Vlog**
+1. Chronologie aus dem Logbuch, rote Linie aus Moderation/Voiceover.
+2. Moderationsstücke säubern wie Talking Head, dazwischen Atmosphäre-Montagen aus B-Roll (1,5–3 s pro Einstellung).
+
+**Imagefilm / Spot**
+1. Szenenliste aus Briefing/Storyboard ist die Reihenfolge. Pro Szene den besten Logbuch-Abschnitt wählen.
+2. Voiceover/Interview als Tonteppich (Hauptspur) und Bild darüber, oder reine Bildmontage auf Musik.
+3. Rhythmus an Musik ausrichten, wenn Musik vorhanden.
+
+**Komplett KI-generiert**
+Die Shotlist aus `ki-video` ist die Reihenfolge, Clips liegen in `generiert/`. Voiceover/Musik als `ton`-Einträge.
+
+## Bausteine im ersten Schnitt
+Laut Checkliste im Briefing gleich mit einbauen, damit der erste Schnitt schon „fertig“ wirkt:
+- bereinigter Ton aus `aufbereitet/` (`audio-feinschliff`)
+- Musik auf Takt + Ducking (`musik-schnitt`)
+- Bauchbinden, Titel, Endcard (`motion-graphics`)
+- Soundeffekte (`sounddesign`) – als letzter Schritt vor der Vorschau, da sie sich an Schnitten orientieren
+- Look (`farb-looks`) über `sequenz.look`
+- Hochformat-Fassung (`reframing`) als eigener Plan
+- Untertitel (`untertitel`) – nach der Vorschau, in die Abnahme-Vorschau eingebrannt, wenn gewünscht
+
+## Prüfen, Vorschau, Premiere
+```
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/schnittplan.py pruefen  schnittplan/v001.json
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/schnittplan.py tabelle  schnittplan/v001.json -o schnittplan/v001.md
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/schnittplan.py vorschau schnittplan/v001.json
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/schnittplan.py xml      schnittplan/v001.json
+```
+1. `pruefen` so lange korrigieren, bis keine Fehler und keine „mitten im Wort“-Warnungen mehr kommen.
+2. `v001.md` lesen: Ergibt der Text hintereinander Sinn? Länge passt zum Briefing?
+3. Vorschau erzeugen; an 3–5 kritischen Schnittstellen Standbilder ziehen und ansehen.
+4. XML erzeugen. Steht in `briefing.json` ein `premiere_projekt`: die Sequenz in **diese** Datei importieren (per MCP: Projekt öffnen, XML importieren; sonst Nutzer: Datei öffnen > Datei > Importieren). Nichts Bestehendes darin ändern. Sind Premiere-Werkzeuge verfügbar: XML importieren und Sequenz öffnen (siehe `${CLAUDE_PLUGIN_ROOT}/references/premiere-mcp.md`). Sonst dem Nutzer sagen: Premiere > Datei > Importieren > `export/v001.xml`.
+
+## Übergabe an den Nutzer
+Kurz und konkret:
+- Länge, Aufbau in 3–5 Stichpunkten, wichtigste Entscheidungen (z. B. „Take 2 statt Take 1 genommen, weil …“).
+- Offene Punkte/Platzhalter.
+- Wo die Vorschau liegt; Bitte um Feedback **mit Timecode** (steht oben rechts im Bild).
+Dann weiter mit `video-feedback`, sobald Feedback kommt.
