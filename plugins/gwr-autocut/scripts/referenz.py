@@ -3,7 +3,7 @@
 
   python referenz.py <projekt> <url|datei> [--name referenz01] [--ohne-transkript]
 
-- Links (YouTube, Vimeo, Instagram …) werden mit yt-dlp nach <projekt>/referenz/ geladen (max. 1080p).
+- Links (YouTube, Vimeo, Instagram …) werden mit yt-dlp nach <projekt>/00 Material/10 Referenz/ geladen (max. 1080p).
   Nur Videos verwenden, die als Referenz genutzt werden dürfen – sie werden nicht ins Projekt geschnitten.
 - Läuft die normale Analyse (Szenen, Transkript, Kontaktbögen) und ergänzt Kennzahlen:
   Einstellungslängen, Schnitte pro Minute, Tempo-Verlauf, Sprechtempo, Helligkeit/Kontrast/Sättigung,
@@ -20,6 +20,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _ordner import pfad as struktur_pfad  # noqa: E402
 from _gemeinsam import brauche, clip_id, fehler, ffprobe, lade_json, zeitcode  # noqa: E402
 
 HIER = Path(__file__).resolve().parent
@@ -70,7 +71,7 @@ def main() -> None:
     brauche("ffmpeg")
     projekt = a.projekt.resolve()
     if a.quelle.startswith(("http://", "https://")):
-        datei = laden(a.quelle, projekt / "referenz", a.name)
+        datei = laden(a.quelle, struktur_pfad(projekt, "referenz"), a.name)
     else:
         datei = Path(a.quelle).resolve()
         if not datei.exists():
@@ -83,7 +84,7 @@ def main() -> None:
     subprocess.run(cmd, check=True)
 
     cid = clip_id(datei, projekt)
-    ordner = projekt / "analyse" / cid
+    ordner = struktur_pfad(projekt, "analyse") / cid
     meta = lade_json(ordner / "meta.json")
     dauer = meta["dauer"]
     szenen = lade_json(ordner / "szenen.json") if (ordner / "szenen.json").exists() else []

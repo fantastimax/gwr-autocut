@@ -5,7 +5,7 @@ Ziel: In wenigen Klicks klären, **was** geschnitten wird – daraus folgt autom
 **Grundsätze**
 - Nur fragen, was nicht schon bekannt ist (aus der Nachricht, angehängten Dateien, Kundenprofil, Storyboard). Bekanntes vorab eintragen und in der Zusammenfassung zeigen.
 - Runde 1 und 2 immer, Runde 3 nur passend zum Videotyp/Material, Runde 4 nur wenn noch Lücken bleiben.
-- Antworten sofort in `briefing.json` übertragen (Werte in Klammern = Feldwerte).
+- Antworten sofort in `00 Material/00 Claude-Files/briefing.json` übertragen (Werte in Klammern = Feldwerte).
 
 ## Runde 0 – Wo und woran arbeiten wir? (immer zuerst)
 Vorher still ermitteln: `projekt.py basis` (Standard-Projekte-Ordner), `projekt.py liste --json` (zuletzt bearbeitete Projekte), bei Bedarf `projekt.py premiere-suchen`.
@@ -15,9 +15,9 @@ Vorher still ermitteln: `projekt.py basis` (Standard-Projekte-Ordner), `projekt.
    - `neu` → **Zielordner**: Optionen = Standard-Ordner + vorgeschlagener Projektname (z. B. `<basis>/<Kunde>/<Datum>_<Titel>`), Ordner des Materials, „Anderer Ordner“ (frei). Nur Ordner vorschlagen, die es gibt.
    - `fortsetzen` → **Welches Projekt?** die bis zu 3 zuletzt bearbeiteten aus `projekt.py liste` als Optionen (Label: Name, Beschreibung: Kunde · Stand · nächster Schritt), frei: Pfad.
    - `premiere` → **Welche Premiere-Datei?** die neuesten `.prproj` aus `premiere-suchen` (im Material- oder Kundenordner) als Optionen, frei: Pfad. Danach Zielordner für die AutoCut-Arbeitsdaten (Standard: neben der .prproj als `<name>_autocut`).
-3. Liegt Rohmaterial schon woanders (z. B. Server, Kartenkopie): **Material** an seinem Ort verwenden (Standard bei großen Datenmengen) · in `material/` kopieren.
+3. Liegt Rohmaterial schon woanders (z. B. Server, Kartenkopie): in `00 Material/` kopieren (Standard – Ausgangsmaterial gehört immer in `00 Material`; bei sehr großen Datenmengen vorher Größe nennen) · an seinem Ort lassen nur, wenn der Nutzer das ausdrücklich will.
 
-Beim **Fortsetzen** entfällt der restliche Fragebogen: `projekt.py status` zeigen, `briefing.md` und `ablauf.md` lesen und mit dem nächsten offenen Schritt weitermachen. Nur fragen, wenn sich am Briefing etwas ändern soll.
+Beim **Fortsetzen** entfällt der restliche Fragebogen: `projekt.py status` zeigen, `00 Material/00 Claude-Files/briefing.md` und `00 Material/00 Claude-Files/ablauf.md` lesen und mit dem nächsten offenen Schritt weitermachen. Nur fragen, wenn sich am Briefing etwas ändern soll.
 
 ## Runde 1 – Was entsteht?
 1. **Videotyp** (`videotyp`): Social Reel / Short (`reel`) · Imagefilm / Spot (`imagefilm`) · Vlog (`vlog`) · Podcast- / Interview-Clips (`podcast`)
@@ -69,6 +69,6 @@ Beim **Fortsetzen** entfällt der restliche Fragebogen: `projekt.py status` zeig
 
 ## Abschluss
 0. Projekt anlegen (bei `neu`/`premiere`): `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/projekt.py anlegen "<zielordner>" "<Name>" [--premiere "<datei.prproj>"] [--material "<ordner>"]`
-1. `briefing.json` schreiben: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/briefing.py speichern "<projekt>" --json '<json>'` (ergänzt Standardwerte, erzeugt `briefing.md`).
-2. `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/briefing.py ablauf "<projekt>"` → `ablauf.md` mit den Schritten in Reihenfolge.
+1. `00 Material/00 Claude-Files/briefing.json` schreiben: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/briefing.py speichern "<projekt>" --json '<json>'` (ergänzt Standardwerte, erzeugt `00 Material/00 Claude-Files/briefing.md`).
+2. `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/briefing.py ablauf "<projekt>"` → `00 Material/00 Claude-Files/ablauf.md` mit den Schritten in Reihenfolge.
 3. Zusammenfassung in 4–6 Zeilen zeigen (inkl. vorausgefüllter Werte und Annahmen), bestätigen lassen, dann loslegen.

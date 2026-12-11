@@ -1,37 +1,76 @@
-# Projektstruktur
+# Projektstruktur (verbindlich, ab 0.8)
 
-Jedes Video bekommt einen eigenen Ordner. Anlegen mit:
-
-```
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/projekt.py anlegen "<pfad>/<projektname>" "Projektname" [--premiere datei.prproj] [--material ordner]
-```
-Bestehende Projekte finden: `projekt.py liste`, Stand eines Projekts: `projekt.py status <ordner>`. Fortschritt steht in `ablauf.md` (abhaken mit `briefing.py abhaken <projekt> <nr>`).
+Jedes Videoprojekt hat **immer** genau diese vier Hauptordner – egal, wie der Ordner vorgefunden wurde:
 
 ```
-projektname/
-├── briefing.json        Antworten aus dem Fragebogen (maschinenlesbar)
-├── briefing.md          Briefing lesbar (wird aus briefing.json erzeugt)
-├── ablauf.md            Arbeitsschritte in Reihenfolge (aus dem Briefing abgeleitet)
-├── feedback.md          Log aller Feedbackrunden
-├── material/            Rohmaterial – NIE verändern, verschieben oder löschen
-├── musik/               Musik & Sounds
-├── grafik/              Logos, Bauchbinden, Standbilder
-├── storyboard/          Storyboard + extrahierte Seiten (storyboard.md)
-├── generiert/           shotlist.json, keyframes/, clips/, vo/, elemente/, prompts.md (Prompt-Protokoll)
-├── aufbereitet/         bereinigter Ton (.mov) und Hochformat-Clips (_9x16.mp4) – gleiche Zeiten wie material/
-├── referenz/            Referenzvideos (nur zur Analyse)
-├── sfx/                 Soundeffekte (falls keine Agentur-Bibliothek)
-├── looks/               projekteigene Looks (.cube)
-├── ae/                  After-Effects-Projekt (<kürzel>_effekte.aep) für Effekt-Szenen und Grafiken (Dynamic Link)
-├── korrekturen.json     Schreibweisen für Untertitel (falsch erkannt → richtig)
-├── analyse/             automatisch: ein Ordner pro Clip, uebersicht.md, logbuch.md
-├── schnittplan/         v001.json, v001.md, v002.json …
-├── vorschau/            v001.mp4 … (mit eingebranntem Timecode)
-└── export/              Premiere-XML, finale Exporte
+Projektname/
+├── 00 Material/        Ausgangsmaterial + alles, was AutoCut erzeugt oder für den Schnitt baut
+├── 01 Projekt/         NUR Projektdateien (.prproj, .aep), versioniert: Name_01.prproj, Name_02.prproj …
+├── 02 Export/          gerenderte Videos (Vorschauen, Zwischenstände)
+└── 03 Final/           AUSSCHLIESSLICH die finale(n) Abgabedatei(en)
 ```
+
+Alle Skripte kennen diese Struktur (zentral in `scripts/_ordner.py`) und legen ihre Dateien selbst richtig ab.
+
+## 00 Material im Detail
+
+```
+00 Material/
+├── <Ausgangsmaterial>       so wie geliefert, auch mit eigenen Unterordnern (Tag1/, Kamera A/, Kunde Unterlagen/ …)
+├── 00 Claude-Files/         alle Arbeitsdateien von Claude
+│   ├── briefing.json / briefing.md / ablauf.md / feedback.md / korrekturen.json
+│   ├── analyse/             ein Ordner pro Clip, uebersicht.md, logbuch.md, Prüfberichte
+│   ├── schnittplan/         v001.json, v001.md, v002.json …
+│   ├── premiere-xml/        v001.xml … (Import in Premiere)
+│   ├── untertitel/          .srt/.vtt
+│   ├── looks/               projekteigene Looks (.cube)
+│   ├── ki/                  shotlist.json, prompts.md, Freigabe-Kontaktbögen
+│   └── ordnen/              Protokolle von „projekt.py ordnen“ (zum Rückgängigmachen)
+├── 01 AE-Importe/           Dateien, die für After Effects gebaut werden (Tracking-Daten, Masken, Logos als PNG, Renderings aus AE)
+├── 02 KI-Videos/            generierte Clips (shotNN_vK.mp4)
+├── 03 KI-Bilder/            keyframes/, elemente/
+├── 04 KI-Audio/             voiceover/, musik/
+├── 05 Musik/                Musik (lizenziert / vom Kunden)
+├── 06 SFX/                  Soundeffekte (falls keine Agentur-Bibliothek)
+├── 07 Grafik/               Logos, Bauchbinden, Standbilder, MOGRTs
+├── 08 Aufbereitet/          bereinigter Ton (.mov), Hochformat-Clips (_9x16.mp4) – gleiche Zeiten wie das Original
+├── 09 Storyboard/           Storyboard + extrahierte Seiten (storyboard.md)
+└── 10 Referenz/             Referenzvideos (nur zur Analyse)
+```
+
+Die nummerierten Unterordner `00`–`10` verwaltet AutoCut; sie entstehen erst, wenn sie gebraucht werden. Alles andere in `00 Material` ist Ausgangsmaterial. Für neue Arten von erzeugten Dateien einen weiteren nummerierten Ordner anlegen (`11 …`), nie lose Dateien in die Hauptordner legen.
+
+## Befehle
+
+```
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/projekt.py anlegen "<pfad>/<Projektname>" "Projektname" [--premiere datei.prproj] [--material ordner]
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/projekt.py ordnen  "<projektordner>"               # nur Plan zeigen
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/projekt.py ordnen  "<projektordner>" --ausfuehren  # wirklich umräumen
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/projekt.py rueckgaengig "<…/00 Claude-Files/ordnen/ordnen_….json>"
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/projekt.py version "<projektordner>" [--art prproj|aep]   # nächster freier Versionsname
+```
+Bestehende Projekte finden: `projekt.py liste`; Stand eines Projekts: `projekt.py status <ordner>` (zeigt auch, ob die Struktur stimmt). Fortschritt steht in `ablauf.md` (abhaken mit `briefing.py abhaken <projekt> <nr>`).
+
+`--material` kopiert Ausgangsmaterial von außerhalb nach `00 Material` (das Original bleibt unberührt). Bei großen Datenmengen vorher Größe nennen und fragen.
+
+## Vorgefundene Ordner ordnen
+
+Bei **jedem** Projekt, das nicht mit AutoCut angelegt wurde (oder bei dem `status` „Struktur: alt“ meldet), zuerst:
+1. `projekt.py ordnen "<ordner>"` – zeigt den Plan, ändert nichts.
+2. Plan dem Nutzer kurz zusammenfassen (was wandert wohin, Warnungen) und **Freigabe holen**.
+3. Ist Premiere/After Effects mit dem Projekt offen: vorher speichern und schließen lassen.
+4. `projekt.py ordnen "<ordner>" --ausfuehren`.
+5. Meldet das Skript Premiere-Verweise: Projekt in Premiere öffnen, offline Medien über „Medien verknüpfen“ auf `00 Material` neu verknüpfen.
+
+Was `ordnen` macht: lose Dateien und fremde Ordner → `00 Material`; `.prproj`/`.aep` (auch aus Unterordnern) → `01 Projekt` mit `_0X`-Endung; Ordner namens Projekt/Export/Final (mit oder ohne Nummer) gehen im jeweiligen Hauptordner auf; alte AutoCut-Ordner (`material/`, `generiert/`, `schnittplan/`, `vorschau/`, `export/` …) an ihren neuen Platz; Pfade in Schnittplänen, Shotlist und Briefing werden angepasst. Es wird nichts gelöscht oder überschrieben; bei Namenskonflikten bleibt die Datei liegen und wird gemeldet. After-Effects-Projekte, die per Dynamic Link in Premiere stecken, werden nicht umbenannt.
 
 ## Regeln
-- Rohmaterial ist heilig: nur lesen. Alle Ergebnisse gehen in die anderen Ordner.
+- **Ausgangsmaterial ist heilig:** nur lesen, nie verändern, umbenennen oder löschen. Ergebnisse gehen in die nummerierten Unterordner.
+- **01 Projekt:** nur Projektdateien plus die Auto-Save-Ordner von Premiere/AE. Jede Datei endet auf `_0X`. Vor größeren Umbauten, vor jeder Feedbackrunde und vor dem Finalisieren eine neue Version speichern (`projekt.py version` liefert den Namen; in Premiere „Speichern unter“). Nie eine bestehende Version überschreiben.
+- After-Effects-Projekt: `01 Projekt/<Name>_AE_01.aep`. Dateien, die für AE gebaut werden, nach `00 Material/01 AE-Importe`.
+- **02 Export:** alle Renderings (`v001_vorschau.mp4`, Zwischenexporte). Keine Projektdateien, kein Material.
+- **03 Final:** ausschließlich abgenommene Abgabedateien (Video, ggf. Untertiteldatei für die Plattform). Nichts anderes.
 - Nichts überschreiben, was der Nutzer abgenommen hat. Neue Versionen = neue Dateien.
-- Dateinamen ohne Sonderzeichen (Buchstaben, Ziffern, `_ - .`).
+- Dateinamen ohne Sonderzeichen (Buchstaben, Ziffern, `_ - .`); Ordnernamen der Struktur genau so schreiben wie oben (mit Leerzeichen).
+- Pfade mit Leerzeichen in Befehlen immer in Anführungszeichen setzen.
 - Große Dateien nie in den Chat laden – immer über die Skripte arbeiten und Kontaktbögen/Transkripte lesen.

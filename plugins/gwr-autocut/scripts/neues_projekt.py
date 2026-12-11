@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
-"""Legt einen neuen Videoprojekt-Ordner mit der Standardstruktur an.
+"""Legt einen Videoprojekt-Ordner mit der festen GWR-Struktur an.
+
+    00 Material/  (00 Claude-Files, 01 AE-Importe, 02 KI-Videos …)
+    01 Projekt/   nur Projektdateien, versioniert _01, _02 …
+    02 Export/    gerenderte Videos
+    03 Final/     ausschließlich die finale(n) Datei(en)
 
 Aufruf:  python neues_projekt.py <zielordner> ["Projektname"]
-Bestehende Dateien werden nie überschrieben.
+Bestehende Dateien werden nie überschrieben. Liegt im Ordner schon etwas, das nicht in die Struktur
+passt: 'projekt.py ordnen <zielordner>' zeigt, wohin es gehört.
 """
 from __future__ import annotations
 
@@ -10,20 +16,20 @@ import sys
 from datetime import date
 from pathlib import Path
 
-ORDNER = {
-    "material": "Rohmaterial hier ablegen (Unterordner erlaubt). Wird nie verändert.",
-    "musik": "Musik und Sounds (lizenzfrei bzw. lizenziert).",
-    "grafik": "Logos, Bauchbinden, Standbilder.",
-    "storyboard": "Storyboard (PDF/PPTX) und die daraus erzeugten Seitenbilder.",
-    "generiert": "KI-generierte Bilder und Clips.",
-    "aufbereitet": "Automatisch erzeugt: bereinigter Ton und Hochformat-Clips (gleiche Zeiten wie material/).",
-    "referenz": "Referenzvideos – nur zur Analyse, nicht zum Verschneiden.",
-    "sfx": "Soundeffekte (Unterordner nach Art: whoosh, pop, …), falls keine Agentur-Bibliothek genutzt wird.",
-    "looks": "Projekteigene Looks (.cube).",
-    "analyse": "Automatisch erzeugt: Logbücher pro Clip.",
-    "schnittplan": "Schnittpläne v001.json, v002.json … (jede Version bleibt erhalten).",
-    "vorschau": "Vorschau-MP4s mit Timecode für Feedback.",
-    "export": "Premiere-XML und finale Exporte.",
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _ordner import ORDNER, pfad  # noqa: E402
+
+# Ordner, die immer angelegt werden (weitere Unterordner von 00 Material entstehen bei Bedarf)
+IMMER = ["material", "projekt", "export", "final", "claude"]
+
+LIESMICH = {
+    "material": "Ausgangsmaterial – so wie geliefert (Unterordner erlaubt). Wird nie verändert.\n"
+                "Von AutoCut verwaltete Unterordner: 00 Claude-Files, 01 AE-Importe, 02 KI-Videos, 03 KI-Bilder,\n"
+                "04 KI-Audio, 05 Musik, 06 SFX, 07 Grafik, 08 Aufbereitet, 09 Storyboard, 10 Referenz.",
+    "projekt": "Nur Projektdateien (.prproj, .aep), versioniert mit _01, _02 … am Ende. Nie eine Version überschreiben.",
+    "export": "Gerenderte Videos: Vorschauen (vNNN_vorschau.mp4) und Zwischenstände.",
+    "final": "Ausschließlich die finale(n) Datei(en) für die Abgabe.",
+    "claude": "Arbeitsdateien von Claude: Briefing, Ablauf, Feedback, Schnittpläne, Analysen, XML, Untertitel.",
 }
 
 BRIEFING = """# Briefing: {name}
@@ -68,16 +74,22 @@ def main() -> None:
     ziel = Path(sys.argv[1]).expanduser().resolve()
     name = sys.argv[2] if len(sys.argv) > 2 else ziel.name
     ziel.mkdir(parents=True, exist_ok=True)
-    for o, info in ORDNER.items():
-        (ziel / o).mkdir(exist_ok=True)
-        liesmich = ziel / o / "_LIESMICH.txt"
-        if not liesmich.exists():
-            liesmich.write_text(info + "\n", encoding="utf-8")
-    for datei, inhalt in (("briefing.md", BRIEFING), ("feedback.md", FEEDBACK)):
-        p = ziel / datei
+    for o in IMMER:
+        p = ziel / ORDNER[o]
+        p.mkdir(parents=True, exist_ok=True)
+    # Erklärung nur in 00 Claude-Files – die Hauptordner bleiben frei von Fremddateien
+    liesmich = pfad(ziel, "claude") / "_STRUKTUR.txt"
+    if not liesmich.exists():
+        liesmich.write_text("\n\n".join(f"{ORDNER[k]}: {t}" for k, t in LIESMICH.items()) + "\n", encoding="utf-8")
+    for datei, inhalt in (("briefing_md", BRIEFING), ("feedback", FEEDBACK)):
+        p = pfad(ziel, datei)
         if not p.exists():
             p.write_text(inhalt.format(name=name, datum=date.today().isoformat()), encoding="utf-8")
+    fremd = [k.name for k in ziel.iterdir() if not k.name.startswith(".")
+             and k.name not in {Path(ORDNER[h]).name for h in ("material", "projekt", "export", "final")}]
     print(f"Projekt angelegt: {ziel}")
+    if fremd:
+        print(f"Außerhalb der Struktur liegt noch: {', '.join(sorted(fremd))} → 'projekt.py ordnen \"{ziel}\"'")
 
 
 if __name__ == "__main__":

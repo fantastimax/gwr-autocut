@@ -100,7 +100,7 @@ class Auswahl:
 
 def ist_grafik(e: dict) -> bool:
     q = (e.get("quelle") or "").lower()
-    return q.startswith("grafik/") or q.endswith((".png", ".webm")) or "titel" in q or "bauchbinde" in q
+    return q.startswith(("grafik/", "00 Material/07 Grafik/", "00 Material/01 AE-Importe/")) or q.endswith((".png", ".webm")) or "titel" in q or "bauchbinde" in q
 
 
 def befehl_vorschlag(plan: Plan, bibliothek: Path, stil: str, pegel: float, ziel: Path | None) -> None:

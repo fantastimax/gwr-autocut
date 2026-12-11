@@ -2,7 +2,7 @@
 name: video-briefing
 description: "This skill should be used when the user starts a new video: \"neues Video\", \"schneide mir ein Video\", \"Imagefilm schneiden\", \"Vlog schneiden\", \"Podcast-Highlights\", \"Reel machen\", \"KI-Video nach Script\", \"hier ist das Storyboard\", \"Briefing für ein Video\". It is the entry point of the GWR-Videoschnitt workflow: it runs the start questionnaire and derives the production plan.\n"
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # Video-Briefing & Fragebogen
@@ -12,9 +12,10 @@ Workflow: **Fragebogen → Ablaufplan → Sichten/Generieren → erster Schnitt 
 ## 1. Wo und woran? (Runde 0 des Fragebogens – immer zuerst)
 Still vorbereiten: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/projekt.py basis`, `projekt.py liste --json`, ggf. `projekt.py premiere-suchen "<ordner>"`. Dann per Auswahl-Dialog fragen (Details: `${CLAUDE_PLUGIN_ROOT}/references/fragebogen.md`, Runde 0):
 - **Neues Projekt** → Zielordner wählen lassen (Standard-Ordner mit vorgeschlagenem Namen, Material-Ordner oder frei) → `projekt.py anlegen "<ziel>" "<Name>" [--material "<ordner>"]`
-- **Bestehendes Projekt fortsetzen** → aus den zuletzt bearbeiteten wählen → `projekt.py status "<projekt>"`, `briefing.md` + `ablauf.md` lesen, kurz zusammenfassen, **direkt beim nächsten offenen Schritt weitermachen** (Fragebogen überspringen).
-- **In bestehende Premiere-Datei arbeiten** → `.prproj` wählen → `projekt.py anlegen "<ziel>" "<Name>" --premiere "<datei.prproj>"`. Neue Schnitte werden dann als weitere Sequenz in genau diese Datei importiert; bestehende Sequenzen und Medien darin nie verändern oder löschen.
-- Rohmaterial woanders: an seinem Ort verwenden (`--material`, Standard bei großen Mengen) oder nach `material/` kopieren – nie verschieben.
+- **Ordnerstruktur zuerst (immer):** Jedes Projekt hat `00 Material` · `01 Projekt` · `02 Export` · `03 Final` (Details: `${CLAUDE_PLUGIN_ROOT}/references/projektstruktur.md`). Bei jedem vorgefundenen Ordner, der nicht so aussieht (oder `status` meldet „Struktur: alt“): `projekt.py ordnen "<ordner>"` (nur Plan) → Plan kurz zeigen, Freigabe holen, offene Premiere/AE-Projekte schließen lassen → `projekt.py ordnen "<ordner>" --ausfuehren`. Ausgangsmaterial landet dabei immer in `00 Material`.
+- **Bestehendes Projekt fortsetzen** → aus den zuletzt bearbeiteten wählen → `projekt.py status "<projekt>"`, `00 Material/00 Claude-Files/briefing.md` + `00 Material/00 Claude-Files/ablauf.md` lesen, kurz zusammenfassen, **direkt beim nächsten offenen Schritt weitermachen** (Fragebogen überspringen).
+- **In bestehende Premiere-Datei arbeiten** → `.prproj` wählen → `projekt.py anlegen "<ziel>" "<Name>" --premiere "<datei.prproj>"`, danach `projekt.py ordnen` (bringt die Datei als `<Name>_0X.prproj` nach `01 Projekt`). Neue Schnitte werden dann als weitere Sequenz in genau diese Datei importiert; bestehende Sequenzen und Medien darin nie verändern oder löschen.
+- Rohmaterial woanders: mit `--material` nach `00 Material/` kopieren (Original bleibt unberührt; bei sehr großen Mengen vorher Größe nennen und fragen) – nie verschieben.
 - Gibt es noch keinen Standard-Ordner: einmal fragen und mit `projekt.py basis --setzen "<pfad>"` speichern.
 
 ## 2. Vorab auswerten (bevor gefragt wird)
@@ -35,19 +36,19 @@ Nach jeder Runde speichern:
 ```
 python3 ${CLAUDE_PLUGIN_ROOT}/scripts/briefing.py speichern "<projekt>" --json '{"videotyp":"reel","material":"mix", …}'
 ```
-Das ergänzt Standardwerte je Videotyp, meldet offene Pflichtpunkte und schreibt `briefing.md`.
+Das ergänzt Standardwerte je Videotyp, meldet offene Pflichtpunkte und schreibt `00 Material/00 Claude-Files/briefing.md`.
 
 ## 4. Ablaufplan
 ```
 python3 ${CLAUDE_PLUGIN_ROOT}/scripts/briefing.py ablauf "<projekt>"
 ```
-Erzeugt `ablauf.md` – die Schritte in Reihenfolge mit dem zuständigen Skill. Diese Liste ist die Arbeitsgrundlage: als Aufgabenliste übernehmen und Schritt für Schritt abarbeiten, Erledigtes abhaken.
+Erzeugt `00 Material/00 Claude-Files/ablauf.md` – die Schritte in Reihenfolge mit dem zuständigen Skill. Diese Liste ist die Arbeitsgrundlage: als Aufgabenliste übernehmen und Schritt für Schritt abarbeiten, Erledigtes abhaken.
 
 ## 5. Storyboard als Blaupause (falls vorhanden)
 ```
 python3 ${CLAUDE_PLUGIN_ROOT}/scripts/storyboard.py "<datei.pdf|.pptx>" -o "<projekt>/storyboard"
 ```
-`storyboard/storyboard.md` und jede Seitenabbildung lesen. Daraus eine **Szenenliste** bauen (Nr., Inhalt, Einstellung, Text/VO, Dauer, Quelle footage|ki) und als `szenenliste` per `briefing.py speichern` ablegen. Unklare Szenen nachfragen statt erfinden. Im KI-/Mix-Modus wird die Szenenliste zur Shotlist (Skill `ki-video`).
+`00 Material/09 Storyboard/storyboard.md` und jede Seitenabbildung lesen. Daraus eine **Szenenliste** bauen (Nr., Inhalt, Einstellung, Text/VO, Dauer, Quelle footage|ki) und als `szenenliste` per `briefing.py speichern` ablegen. Unklare Szenen nachfragen statt erfinden. Im KI-/Mix-Modus wird die Szenenliste zur Shotlist (Skill `ki-video`).
 
 ## 6. Bestätigen und loslegen
 Zusammenfassung in 4–6 Zeilen: was entsteht, Material, Ton, Formate, wichtigste Annahmen. Bestätigen lassen, dann ohne weitere Rückfragen bis zum ersten Schnitt arbeiten (Ausnahme: Kostenfreigaben bei KI-Generierung).

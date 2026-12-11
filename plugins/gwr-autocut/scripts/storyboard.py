@@ -17,6 +17,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _ordner import pfad as struktur_pfad, projekt_von  # noqa: E402
 from _gemeinsam import fehler  # noqa: E402
 
 
@@ -88,7 +89,8 @@ def main() -> None:
     quelle = a.datei.resolve()
     if not quelle.exists():
         fehler(f"Datei nicht gefunden: {quelle}")
-    ziel = (a.ziel or quelle.parent / "storyboard").resolve()
+    proj = projekt_von(quelle)
+    ziel = (a.ziel or (struktur_pfad(proj, "storyboard") if proj else quelle.parent / "storyboard")).resolve()
     ziel.mkdir(parents=True, exist_ok=True)
     endung = quelle.suffix.lower()
 

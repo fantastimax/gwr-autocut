@@ -7,7 +7,7 @@
                        [--brennen VIDEO.mp4 [-o ZIEL.mp4]]
 
 - Zeiten werden aus den Original-Wortzeiten auf die Timeline umgerechnet (Schnitte werden berücksichtigt).
-- Korrekturen (falsch erkannte Namen etc.) in <projekt>/korrekturen.json: {"Cloud": "Claude", "Gutwilran": "Goodwillrun"}
+- Korrekturen (falsch erkannte Namen etc.) in <projekt>/00 Material/00 Claude-Files/korrekturen.json: {"Cloud": "Claude", "Gutwilran": "Goodwillrun"}
 - SRT/VTT: für Premiere (Untertitel importieren), YouTube.  ASS: gestylt zum Einbrennen (Social).
 - --stil social: kurze Häppchen (Standard 3 Wörter, 1 Zeile), groß, mittig-unten, optional Wort-Hervorhebung.
 """
@@ -21,6 +21,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _ordner import pfad as struktur_pfad  # noqa: E402
 from _gemeinsam import brauche, fehler  # noqa: E402
 from schnittplan import Plan  # noqa: E402
 from _kunden import lade_profil  # noqa: E402
@@ -214,7 +215,7 @@ def main() -> None:
     if social:
         a.fett = True
 
-    korr_datei = plan.projekt / "korrekturen.json"
+    korr_datei = struktur_pfad(plan.projekt, "korrekturen")
     korrekturen = {}
     if profil and (Path(profil["_pfad"]) / "korrekturen.json").exists():
         korrekturen.update(json.loads((Path(profil["_pfad"]) / "korrekturen.json").read_text(encoding="utf-8")))
@@ -222,10 +223,10 @@ def main() -> None:
         korrekturen.update(json.loads(korr_datei.read_text(encoding="utf-8")))
     woerter = timeline_woerter(plan, korrekturen)
     if not woerter:
-        fehler("Keine Wörter gefunden – gibt es Transkripte (analyse/<clip>/woerter.tsv) zu den Clips im Plan?")
+        fehler("Keine Wörter gefunden – gibt es Transkripte (00 Material/00 Claude-Files/analyse/<clip>/woerter.tsv) zu den Clips im Plan?")
     cues = haeppchen(woerter, a.woerter, a.zeichen, a.zeilen)
-    ziel = plan.projekt / "export"
-    ziel.mkdir(exist_ok=True)
+    ziel = struktur_pfad(plan.projekt, "untertitel")
+    ziel.mkdir(parents=True, exist_ok=True)
     stamm = plan.pfad.stem
     dateien = {}
     for fmt in a.format:

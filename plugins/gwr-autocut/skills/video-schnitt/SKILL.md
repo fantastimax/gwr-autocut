@@ -2,7 +2,7 @@
 name: video-schnitt
 description: "This skill should be used to create a cut: \"mach den ersten Schnitt\", \"Grobschnitt\", \"schneide die Versprecher raus\", \"finde die lustigsten Szenen\", \"bau das Video nach Storyboard\", \"Highlights aus dem Podcast\", or after footage was logged / AI clips were generated in the GWR-Videoschnitt workflow. Produces a versioned cut plan, a timecoded preview MP4 and a Premiere XML sequence.\n"
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # Schnitt erstellen
@@ -15,10 +15,10 @@ Der Schnitt entsteht als **Schnittplan** (JSON), nicht durch Klicken in Premiere
 `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/lernen.py regeln --kunde <kürzel>` lesen und anwenden (Kundenregeln vor Agenturregeln, Briefing vor beidem).
 
 ## Grundlagen
-- Voraussetzung: `briefing.md` und Analyse (`analyse/…`) bzw. generierte Clips in `generiert/` (vorher `analyse.py` darüber laufen lassen).
+- Voraussetzung: `00 Material/00 Claude-Files/briefing.md` und Analyse (`00 Material/00 Claude-Files/analyse/…`) bzw. generierte Clips in `00 Material/02 KI-Videos/` (vorher `analyse.py` darüber laufen lassen).
 - Zeiten nur aus den Analysedaten nehmen (`woerter.tsv`, `szenen.json`, Frame-Zeitmarken) – nie schätzen.
 - Fehlende Szenen als `platzhalter` einplanen, nicht weglassen. Ersatz-Optionen später: KI-Szene (`ki-video`) oder echtes Stock-Material aus Adobe Stock (Skill `adobe-stock-search-and-license`, falls das Adobe-Plugin installiert ist – suchen und Vorschauen zeigen ist kostenlos, **lizenzieren nur nach Freigabe**).
-- Erste Version heißt `schnittplan/v001.json`; jede weitere Änderung = neue Datei.
+- Erste Version heißt `00 Material/00 Claude-Files/schnittplan/v001.json`; jede weitere Änderung = neue Datei.
 
 ## Vorgehen nach Videotyp
 
@@ -30,7 +30,7 @@ Der Schnitt entsteht als **Schnittplan** (JSON), nicht durch Klicken in Premiere
 **Podcast / Videopodcast – Highlights**
 1. Ganze Transkripte lesen; Kandidaten mit Zeitbereich, Zitat und Begründung sammeln (Kriterien in den Schnittregeln).
 2. Kontext prüfen (versteht man es ohne Vorwissen?), Kontaktbogen für Mimik/Lacher prüfen.
-3. Top-Kandidaten kurz als Liste vorschlagen; danach pro Highlight einen eigenen Plan (`schnittplan/highlight01_v001.json` …).
+3. Top-Kandidaten kurz als Liste vorschlagen; danach pro Highlight einen eigenen Plan (`00 Material/00 Claude-Files/schnittplan/highlight01_v001.json` …).
 
 **Vlog**
 1. Chronologie aus dem Logbuch, rote Linie aus Moderation/Voiceover.
@@ -42,11 +42,11 @@ Der Schnitt entsteht als **Schnittplan** (JSON), nicht durch Klicken in Premiere
 3. Rhythmus an Musik ausrichten, wenn Musik vorhanden.
 
 **Komplett KI-generiert**
-Die Shotlist aus `ki-video` ist die Reihenfolge, Clips liegen in `generiert/`. Voiceover/Musik als `ton`-Einträge.
+Die Shotlist aus `ki-video` ist die Reihenfolge, Clips liegen in `00 Material/02 KI-Videos/`. Voiceover/Musik als `ton`-Einträge.
 
 ## Bausteine im ersten Schnitt
 Laut Checkliste im Briefing gleich mit einbauen, damit der erste Schnitt schon „fertig“ wirkt:
-- bereinigter Ton aus `aufbereitet/` (`audio-feinschliff`)
+- bereinigter Ton aus `00 Material/08 Aufbereitet/` (`audio-feinschliff`)
 - Musik auf Takt + Ducking (`musik-schnitt`)
 - Bauchbinden, Titel, Endcard (`motion-graphics`) – in der Vorschau als Vorlagen-Render, in Premiere später als AE-Dynamic-Link
 - Effekt-Szenen (Compositing, Tracking, Logo ins Bild …) als `ae`-Eintrag am Segment markieren; in der Vorschau läuft das Rohbild
@@ -57,21 +57,21 @@ Laut Checkliste im Briefing gleich mit einbauen, damit der erste Schnitt schon �
 
 ## Prüfen, Vorschau, Premiere
 ```
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/schnittplan.py pruefen  schnittplan/v001.json
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/schnittplan.py tabelle  schnittplan/v001.json -o schnittplan/v001.md
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/schnittplan.py vorschau schnittplan/v001.json
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/schnittplan.py xml      schnittplan/v001.json
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/schnittplan.py pruefen  "00 Material/00 Claude-Files/schnittplan/v001.json"
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/schnittplan.py tabelle  "00 Material/00 Claude-Files/schnittplan/v001.json" -o "00 Material/00 Claude-Files/schnittplan/v001.md"
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/schnittplan.py vorschau "00 Material/00 Claude-Files/schnittplan/v001.json"
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/schnittplan.py xml      "00 Material/00 Claude-Files/schnittplan/v001.json"
 ```
 1. `pruefen` so lange korrigieren, bis keine Fehler und keine „mitten im Wort“-Warnungen mehr kommen.
 2. `v001.md` lesen: Ergibt der Text hintereinander Sinn? Länge passt zum Briefing?
 3. Vorschau erzeugen; an 3–5 kritischen Schnittstellen Standbilder ziehen und ansehen.
-4. XML erzeugen. Steht in `briefing.json` ein `premiere_projekt`: die Sequenz in **diese** Datei importieren (per MCP: Projekt öffnen, XML importieren; sonst Nutzer: Datei öffnen > Datei > Importieren). Nichts Bestehendes darin ändern. Sind Premiere-Werkzeuge verfügbar: XML importieren und Sequenz öffnen (siehe `${CLAUDE_PLUGIN_ROOT}/references/premiere-mcp.md`). Sonst dem Nutzer sagen: Premiere > Datei > Importieren > `export/v001.xml`.
+4. XML erzeugen. Steht in `00 Material/00 Claude-Files/briefing.json` ein `premiere_projekt`: die Sequenz in **diese** Datei importieren (per MCP: Projekt öffnen, XML importieren; sonst Nutzer: Datei öffnen > Datei > Importieren). Nichts Bestehendes darin ändern. Sind Premiere-Werkzeuge verfügbar: XML importieren und Sequenz öffnen (siehe `${CLAUDE_PLUGIN_ROOT}/references/premiere-mcp.md`). Sonst dem Nutzer sagen: Premiere > Datei > Importieren > `00 Material/00 Claude-Files/premiere-xml/v001.xml`.
 5. Segmente mit `ae`-Eintrag: nach dem Import in Premiere mit Skill `effekt-szenen` umsetzen (Clip an AE senden bzw. Grafik-Komp bauen) – sobald der Schnitt dort steht, damit AE nicht an Szenen arbeitet, die noch wegfallen.
 
 ## Qualitätsprüfung vor der Übergabe (Pflicht)
 Jede neue Version wird unabhängig geprüft, bevor der Nutzer sie sieht:
 - Ist der Agent **schnitt-pruefer** verfügbar: ihn mit Projektordner und Plan beauftragen (er hat den Schnitt nicht gemacht und prüft mit frischem Blick).
-- Sonst selbst: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/pruefung.py schnittplan/v001.json` und die Schnitt-Kontaktbögen (`analyse/pruefung_v001_schnitte_*.jpg`) Bild für Bild ansehen.
+- Sonst selbst: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/pruefung.py "00 Material/00 Claude-Files/schnittplan/v001.json"` und die Schnitt-Kontaktbögen (`00 Material/00 Claude-Files/analyse/pruefung_v001_schnitte_*.jpg`) Bild für Bild ansehen.
 Fehler beheben (neue Version), Warnungen beheben oder begründet stehen lassen, dann erst übergeben. Offene Hinweise in der Übergabe nennen.
 
 ## Übergabe an den Nutzer

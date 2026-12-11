@@ -6,7 +6,7 @@ description: >
   geändert?", "Projekt ist abgegeben", "merk dir das für nächstes Mal", "werte unsere besten Videos aus",
   or when a Premiere XML of a final edit is provided for a GWR AutoCut project.
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # Aus fertigen Projekten lernen
@@ -14,13 +14,13 @@ metadata:
 AutoCut wird besser, indem es mit dem vergleicht, was Menschen am Ende daraus gemacht haben. Gelernt wird auf zwei Ebenen: **agenturweit** (Handwerk, gilt für alle) und **pro Kunde** (Vorlieben im Kundenprofil).
 
 ## 1. Nach der Abgabe: KI-Schnitt vs. finale Fassung
-1. Nutzer bitten, die finale Sequenz aus Premiere zu exportieren: Sequenz markieren > **Datei > Exportieren > Final Cut Pro XML**, in `export/final.xml` speichern. Mit Premiere-Werkzeugen kann das auch per MCP geschehen.
+1. Nutzer bitten, die finale Sequenz aus Premiere zu exportieren: Sequenz markieren > **Datei > Exportieren > Final Cut Pro XML**, in `00 Material/00 Claude-Files/premiere-xml/final.xml` speichern. Mit Premiere-Werkzeugen kann das auch per MCP geschehen.
 2. Mit dem **ersten** KI-Schnittplan vergleichen (nicht mit der letzten Feedback-Version – sonst lernt man nur die letzten Korrekturen):
    ```
-   python3 ${CLAUDE_PLUGIN_ROOT}/scripts/lernen.py vergleich schnittplan/v001.json export/final.xml
+   python3 ${CLAUDE_PLUGIN_ROOT}/scripts/lernen.py vergleich "00 Material/00 Claude-Files/schnittplan/v001.json" "00 Material/00 Claude-Files/premiere-xml/final.xml"
    ```
-   Ergebnis: `analyse/lernbericht_v001.md` – Länge, Rhythmus, gestrichene/neue Szenen, Trimm-Tendenzen, Regelvorschläge. Die Kennzahlen landen zusätzlich in der Agentur-Lernstatistik.
-3. Bericht lesen und **verstehen, warum** geändert wurde: gestrichene Segmente mit Transkript/Logbuch abgleichen (Inhalt schwach? Versprecher übersehen? zu lang?), neue Segmente ansehen (welche Qualität hatte die KI übersehen?). Auch `feedback.md` heranziehen.
+   Ergebnis: `00 Material/00 Claude-Files/analyse/lernbericht_v001.md` – Länge, Rhythmus, gestrichene/neue Szenen, Trimm-Tendenzen, Regelvorschläge. Die Kennzahlen landen zusätzlich in der Agentur-Lernstatistik.
+3. Bericht lesen und **verstehen, warum** geändert wurde: gestrichene Segmente mit Transkript/Logbuch abgleichen (Inhalt schwach? Versprecher übersehen? zu lang?), neue Segmente ansehen (welche Qualität hatte die KI übersehen?). Auch `00 Material/00 Claude-Files/feedback.md` heranziehen.
 4. Dem Nutzer 2–5 konkrete Regeln vorschlagen und je Regel fragen: **für alle Projekte**, **nur für diesen Kunden** oder **verwerfen**.
 5. Bestätigte Regeln festhalten:
    ```

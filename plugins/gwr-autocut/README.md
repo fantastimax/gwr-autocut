@@ -2,7 +2,9 @@
 
 Videoschnitt-Agent für Goodwillrun. Claude führt durch Briefing, sichtet Rohmaterial, schneidet einen ersten Schnitt, erzeugt bei Bedarf KI-Szenen oder komplette KI-Videos, arbeitet Feedback in Runden ein und finalisiert in Adobe Premiere.
 
-**Version 0.7.0** – neu: After-Effects-Anbindung. Premiere ist der Schnitt-Master (alle Schnitte, Ton, Farbe, Untertitel, Export); effektbasierte Szenen und animierte Grafiken baut After Effects, sie kommen per Dynamic Link in die Sequenz (`references/premiere-after-effects.md`).
+**Version 0.8.0** – neu: feste Ordnerstruktur für jedes Projekt (`00 Material` · `01 Projekt` · `02 Export` · `03 Final`); `projekt.py ordnen` bringt vorgefundene Ordner in diese Form, Projektdateien werden mit `_01`, `_02` … versioniert (`references/projektstruktur.md`).
+
+0.7.0: After-Effects-Anbindung. Premiere ist der Schnitt-Master (alle Schnitte, Ton, Farbe, Untertitel, Export); effektbasierte Szenen und animierte Grafiken baut After Effects, sie kommen per Dynamic Link in die Sequenz (`references/premiere-after-effects.md`).
 
 **Stand 0.6.0:** Alle Skripte sind mit Testmaterial geprüft. Noch auf einem echten Rechner zu testen: Transkription mit Whisper, XML-Import in Premiere (inkl. Ducking-Keyframes), Premiere-MCP, Higgsfield-Generierung, Gesichtserkennung beim Reframing.
 
@@ -57,7 +59,7 @@ In Claude sagen: **„Richte den Videoschnitt ein“** – der Setup-Skill prüf
 Ohne Premiere-MCP funktioniert der Grobschnitt trotzdem: Die Sequenz wird als XML über Datei > Importieren geladen.
 
 ## Projektordner
-Jedes Video bekommt einen Ordner mit `material/`, `schnittplan/`, `vorschau/`, `export/` usw. (siehe `references/projektstruktur.md`). Rohmaterial wird nie verändert. Jede Schnittversion bleibt erhalten.
+Jedes Video bekommt immer dieselbe Struktur: `00 Material/` (Ausgangsmaterial, darin `00 Claude-Files/`, `01 AE-Importe/`, `02 KI-Videos/` …), `01 Projekt/` (nur Projektdateien, versioniert `_01`, `_02` …), `02 Export/` (Renderings), `03 Final/` (nur die Abgabe). Vorgefundene Ordner bringt `projekt.py ordnen` in diese Form (siehe `references/projektstruktur.md`). Rohmaterial wird nie verändert. Jede Schnittversion bleibt erhalten.
 
 ## Kundenprofile
 Pro Kunde ein Profil (CI-Farben, Schriften, Logos, Look, Untertitelstil, Claim, No-Gos, gelernte Vorlieben) – am besten auf einem gemeinsamen Agentur-Laufwerk. Grafiken, Untertitel und Looks übernehmen die Werte automatisch. Anlegen: „Leg ein Kundenprofil für X an, hier ist das CI-Handbuch“. Je öfter für einen Kunden geschnitten wird, desto mehr lernt das Profil dazu.
@@ -69,8 +71,9 @@ Pro Kunde ein Profil (CI-Farben, Schriften, Logos, Look, Untertitelstil, Claim, 
 | `scripts/kundenprofil.py` | Kundenprofile: Ort, anlegen, zeigen, Farben aus Logo/PDF |
 | `scripts/pruefung.py` | Qualitätsprüfung: Blitzer, Jump Cuts, Schwarzbild, Standbild, Lautheit, Untertitel, Schnitt-Kontaktbogen |
 | `scripts/lernen.py` | Premiere-XML einlesen, mit KI-Schnitt vergleichen, Lernstatistik, gelernte Regeln |
-| `scripts/projekt.py` | Projekte-Ordner, zuletzt bearbeitete Projekte, Status, Premiere-Dateien finden, Projekt anlegen (auch in bestehende .prproj) |
+| `scripts/projekt.py` | Projekte-Ordner, zuletzt bearbeitete Projekte, Status, Premiere-Dateien finden, Projekt anlegen (auch in bestehende .prproj), Ordner `ordnen` (mit `rueckgaengig`), nächste Projektversion (`version`) |
 | `scripts/neues_projekt.py` | Projektordner-Struktur anlegen |
+| `scripts/_ordner.py`, `scripts/_ordnen.py` | zentrale Ordnerstruktur; Umräumen vorgefundener Ordner mit Protokoll und Rückgängig |
 | `scripts/briefing.py` | Fragebogen-Antworten speichern (mit Standardwerten je Videotyp), Ablaufplan erzeugen |
 | `scripts/ki_shotlist.py` | KI-Shotlist: anlegen, prüfen, Freigabe-Kontaktbogen, Downloads mit Prompt-Protokoll, Kosten, Übergabe an den Schnitt |
 | `scripts/analyse.py` | Transkript mit Wort-Zeiten, Szenenwechsel, Pausen, Standbilder, Kontaktbögen |
@@ -80,7 +83,7 @@ Pro Kunde ein Profil (CI-Farben, Schriften, Logos, Look, Untertitelstil, Claim, 
 | `scripts/musik.py` | Tempo, Beats, Takte, Energie-Abschnitte |
 | `scripts/grafik.py` | HTML-Animationen → ProRes 4444 mit Alpha (Vorlagen in `vorlagen/grafik/`) |
 | `scripts/sounddesign.py` | SFX indexieren und automatisch setzen |
-| `scripts/farbe.py` | Messen, Look-Vergleich, Angleichung, LUT-Generator (Looks in `looks/`) |
+| `scripts/farbe.py` | Messen, Look-Vergleich, Angleichung, LUT-Generator (Plugin-Looks in `looks/`, Projekt-Looks in `00 Material/00 Claude-Files/looks/`) |
 | `scripts/untertitel.py` | Untertitel aus Schnittplan + Wortzeiten, Einbrennen |
 | `scripts/reframe.py` | Hochformat-Reframing mit Verfolgung |
 | `scripts/referenz.py` | Referenzvideo laden und vermessen |

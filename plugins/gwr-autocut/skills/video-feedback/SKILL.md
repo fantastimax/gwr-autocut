@@ -2,7 +2,7 @@
 name: video-feedback
 description: "This skill should be used when the user gives feedback on a cut: \"bei 0:42 zu lang\", \"nimm eine andere Szene\", \"Musik leiser\", \"Feedback zum Schnitt\", \"nächste Version\", \"Änderungen einarbeiten\", or pastes client notes with timecodes for a GWR-Videoschnitt project.\n"
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # Feedbackrunde
@@ -10,12 +10,13 @@ metadata:
 Jede Runde erzeugt eine neue Version. Nichts wird überschrieben.
 
 ## 1. Feedback zuordnen
-- Aktuelle Version finden (höchste `schnittplan/vNNN.json`) und `vNNN.md` lesen.
+- Aktuelle Version finden (höchste `00 Material/00 Claude-Files/schnittplan/vNNN.json`) und `vNNN.md` lesen.
 - Timecodes im Feedback beziehen sich auf die **Vorschau** (eingebrannter Timecode oben rechts) = Timeline-Zeit. Über die Tabelle das betroffene Segment (`s..`, `b..`, `t..`) bestimmen.
 - Feedback ohne Timecode („das Ende ist zu lang“, „die Frau im roten Pulli raus“) über Tabelle, Transkript und Logbuch zuordnen.
 - Mehrdeutiges kurz rückfragen, Eindeutiges direkt umsetzen.
 
 ## 2. Umsetzen
+- Wird schon in Premiere gearbeitet: vor dem Einarbeiten das Premiere-Projekt als nächste Version speichern (`projekt.py version "<projekt>"` liefert den Namen, z. B. `01 Projekt/Name_03.prproj`; per MCP `save_project_as`, sonst Nutzer „Speichern unter“). Alte Versionen nie überschreiben.
 - `vNNN.json` nach `v(NNN+1).json` kopieren, `version` hochzählen, Änderungen einarbeiten, in `notizen` zusammenfassen.
 - Alternative Szene gesucht? Im Logbuch/Transkript nach Ersatz suchen, 1–2 Optionen nennen, wenn die Wahl nicht klar ist.
 - Neue KI-Szene nötig → `ki-video`.
@@ -24,7 +25,7 @@ Jede Runde erzeugt eine neue Version. Nichts wird überschrieben.
 - Ist der Nutzer schon in Premiere am Arbeiten (eigene Änderungen in der Sequenz)? Dann **nicht** einfach eine neue XML drüberlegen, sondern fragen: neue Sequenz importieren (Standard) oder Änderung per MCP gezielt in der bestehenden Sequenz machen.
 
 ## 3. Protokoll
-In `feedback.md` anhängen:
+In `00 Material/00 Claude-Files/feedback.md` anhängen:
 ```
 ## Runde 2 – v002 → v003 (Datum)
 Feedback: …

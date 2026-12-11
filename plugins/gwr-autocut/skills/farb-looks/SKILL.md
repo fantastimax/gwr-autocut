@@ -2,12 +2,12 @@
 name: farb-looks
 description: "This skill should be used for colour work: \"Farbkorrektur\", \"Color Grading\", \"Look anwenden\", \"warmer Look\", \"Clips farblich angleichen\", \"das Material ist zu dunkel/blass\", \"LUT\", \"wie der Look im Referenzvideo\", or when footage from different cameras must match in the GWR-Videoschnitt workflow.\n"
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # Farbe & Looks
 
-Looks sind LUTs (`.cube`). Mitgeliefert: `gwr_warm`, `gwr_kuehl`, `filmisch`, `knackig`, `gedeckt`, `schwarzweiss`. Eigene Projekt-Looks liegen in `<projekt>/looks/`.
+Looks sind LUTs (`.cube`). Mitgeliefert: `gwr_warm`, `gwr_kuehl`, `filmisch`, `knackig`, `gedeckt`, `schwarzweiss`. Eigene Projekt-Looks liegen in `00 Material/00 Claude-Files/looks/`.
 
 ## 1. Material vermessen
 ```
@@ -17,7 +17,7 @@ Zeigt pro Clip Helligkeit, Kontrast, Sättigung, Farbstich, ausgefressene Lichte
 
 ## 2. Look auswählen
 ```
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/farbe.py vergleich material/A003.mp4 --zeit 4.0 -o analyse/look_vergleich.jpg
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/farbe.py vergleich "00 Material/A003.mp4" --zeit 4.0 -o "00 Material/00 Claude-Files/analyse/look_vergleich.jpg"
 ```
 Bild ansehen, 1–2 Favoriten begründen, den Nutzer wählen lassen. Hat der Kunde einen Look im Kundenprofil, hat der Vorrang (`--kunde <kürzel>` zeigt Kunden-Looks im Vergleich mit an).
 
@@ -30,7 +30,7 @@ python3 ${CLAUDE_PLUGIN_ROOT}/scripts/farbe.py lut kunde_x --ziel "<projekt>/loo
 ```
 python3 ${CLAUDE_PLUGIN_ROOT}/scripts/farbe.py messen "<projekt>" --referenz A003
 ```
-Gibt pro Clip einen `farbe`-Vorschlag (Helligkeit/Kontrast/Sättigung) aus und speichert ihn in `analyse/farbangleichung.json`.
+Gibt pro Clip einen `farbe`-Vorschlag (Helligkeit/Kontrast/Sättigung) aus und speichert ihn in `00 Material/00 Claude-Files/analyse/farbangleichung.json`.
 
 ## 4. In den Schnittplan
 - Mit `"kunde"` im Plan gilt automatisch der Kunden-Look.

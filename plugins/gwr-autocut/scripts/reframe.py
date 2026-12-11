@@ -19,6 +19,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _ordner import pfad as struktur_pfad, projekt_von  # noqa: E402
 from _gemeinsam import brauche, clip_id, fehler, ffprobe, speichere_json  # noqa: E402
 
 FORMATE = {"9:16": (1080, 1920, "9x16"), "4:5": (1080, 1350, "4x5"), "1:1": (1080, 1080, "1x1")}
@@ -158,7 +159,7 @@ def main() -> None:
     clip = a.clip.resolve()
     if not clip.exists():
         fehler(f"Clip nicht gefunden: {clip}")
-    projekt = (a.projekt or next((q for q in clip.parents if (q / "material").exists()), clip.parent)).resolve()
+    projekt = (a.projekt or projekt_von(clip) or clip.parent).resolve()
     meta = ffprobe(clip)
     zb, zh, kuerzel = FORMATE[a.format]
     W, H = meta["breite"], meta["hoehe"]
@@ -186,7 +187,7 @@ def main() -> None:
         print(f"  {len(ziele)} Abtastbilder, Ziel erkannt in {treffer} ({100 * treffer / max(len(ziele), 1):.0f} %)")
 
     rel = clip_id(clip, projekt)
-    ziel_video = projekt / "aufbereitet" / f"{rel}_{kuerzel}.mp4"
+    ziel_video = struktur_pfad(projekt, "aufbereitet") / f"{rel}_{kuerzel}.mp4"
     ziel_video.parent.mkdir(parents=True, exist_ok=True)
     xs = [int(round(min(max(m * W - cw / 2, 0), W - cw))) for m in spur]
     speichere_json(ziel_video.with_suffix(".track.json"),

@@ -24,6 +24,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _ordner import ausgangsmaterial, ordner as struktur_ordner, pfad as struktur_pfad, projekt_von  # noqa: E402
 from _kunden import lade_profil  # noqa: E402
 from _gemeinsam import VIDEO_ENDUNGEN, brauche, clip_id, fehler, ffprobe, mediendateien  # noqa: E402
 
@@ -118,7 +119,7 @@ def bewertung(k: dict) -> str:
 def befehl_messen(ziel: Path, referenz: str | None) -> None:
     brauche("ffmpeg")
     projekt = ziel if ziel.is_dir() else ziel.parent
-    dateien = mediendateien(ziel / "material", VIDEO_ENDUNGEN) if ziel.is_dir() else [ziel]
+    dateien = ausgangsmaterial(ziel, VIDEO_ENDUNGEN) if ziel.is_dir() else [ziel]
     werte = {}
     for d in dateien:
         cid = clip_id(d, projekt)
@@ -143,8 +144,8 @@ def befehl_messen(ziel: Path, referenz: str | None) -> None:
                  "saettigung": round(min(max(r["saettigung"] / max(k["saettigung"], 1e-3), 0.5), 2.0), 3)}
             vorschlaege[cid] = v
             print(f"  {cid}: {json.dumps(v)}")
-        (projekt / "analyse").mkdir(exist_ok=True)
-        (projekt / "analyse" / "farbangleichung.json").write_text(
+        struktur_ordner(projekt, "analyse")
+        (struktur_pfad(projekt, "analyse") / "farbangleichung.json").write_text(
             json.dumps({"referenz": referenz, "werte": werte, "vorschlaege": vorschlaege}, indent=2), encoding="utf-8")
 
 
@@ -155,15 +156,15 @@ def alle_looks(projekt: Path | None, kunde: str | None = None) -> dict[str, Path
     profil = lade_profil(kunde)
     if profil and (Path(profil["_pfad"]) / "looks").exists():
         looks.update({p.stem: p for p in sorted((Path(profil["_pfad"]) / "looks").glob("*.cube"))})
-    if projekt and (projekt / "looks").exists():
-        looks.update({p.stem: p for p in sorted((projekt / "looks").glob("*.cube"))})
+    if projekt and struktur_pfad(projekt, "looks").exists():
+        looks.update({p.stem: p for p in sorted(struktur_pfad(projekt, "looks").glob("*.cube"))})
     return looks
 
 
 def befehl_vergleich(clip: Path, zeit: float, namen: list[str] | None, ziel: Path, kunde: str | None = None) -> None:
     brauche("ffmpeg")
     from PIL import Image, ImageDraw, ImageFont
-    projekt = next((p for p in clip.resolve().parents if (p / "material").exists()), None)
+    projekt = projekt_von(clip)
     looks = alle_looks(projekt, kunde)
     auswahl = ["original"] + (namen or list(looks))
     kacheln = []

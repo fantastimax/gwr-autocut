@@ -8,7 +8,8 @@ Befehle:
   vorschau  <plan.json> [-o datei.mp4] [--hoehe 540] [--ohne-timecode]
                                         schnelle MP4-Vorschau mit eingebranntem Timecode
 
-Projektordner = Ordner über "schnittplan/" (oder --projekt angeben).
+Projektordner = der Ordner mit '00 Material' oberhalb des Plans (oder --projekt angeben).
+Pläne liegen in '00 Material/00 Claude-Files/schnittplan/'.
 Format des Plans: siehe references/schnittplan-format.md im Plugin.
 """
 from __future__ import annotations
@@ -23,6 +24,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _ordner import pfad as struktur_pfad, projekt_von, vorschau_datei  # noqa: E402
 from _kunden import lade_profil, look_im_profil  # noqa: E402
 from _gemeinsam import (BILD_ENDUNGEN, brauche, clip_id, fehler, ffprobe, lade_json,  # noqa: E402
                         zeitcode)
@@ -38,7 +40,9 @@ class Plan:
         self.daten = lade_json(self.pfad)
         if projekt:
             self.projekt = projekt.resolve()
-        elif self.pfad.parent.name == "schnittplan":
+        elif projekt_von(self.pfad):
+            self.projekt = projekt_von(self.pfad)
+        elif self.pfad.parent.name == "schnittplan":       # alte Struktur (vor 0.8)
             self.projekt = self.pfad.parent.parent
         else:
             self.projekt = self.pfad.parent
@@ -196,7 +200,7 @@ class Plan:
     # -- Transkript-Bezug
     def woerter(self, quelle: str) -> list[tuple[float, float, str]]:
         cid = clip_id(self.datei(quelle).resolve(), self.projekt)
-        tsv = self.projekt / "analyse" / cid / "woerter.tsv"
+        tsv = struktur_pfad(self.projekt, "analyse") / cid / "woerter.tsv"
         if not tsv.exists():
             return []
         aus = []
@@ -253,7 +257,7 @@ class Plan:
         im_profil = look_im_profil(self.profil, look)
         if im_profil:
             return im_profil
-        kandidaten = [self.datei(look), Path(__file__).resolve().parent.parent / "looks" / look,
+        kandidaten = [self.datei(look), struktur_pfad(self.projekt, "looks") / f"{look}.cube", Path(__file__).resolve().parent.parent / "looks" / look,
                       Path(__file__).resolve().parent.parent / "looks" / f"{look}.cube"]
         for k in kandidaten:
             if k.exists():
@@ -510,6 +514,20 @@ def ducking_ausdruck(duck: dict, bereiche: list[tuple[float, float]], versatz: f
     return f"volume='{hoch:.4f}+({tief:.4f}-{hoch:.4f})*{m}':eval=frame"
 
 
+def _schrift() -> str:
+    """fontfile-Option für drawtext: Windows-ffmpeg findet ohne fontconfig-Konfiguration keine Schrift."""
+    import os
+    if os.name == "nt":
+        for name in ("arial.ttf", "segoeui.ttf", "calibri.ttf"):
+            f = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts" / name
+            if f.exists():
+                return "fontfile='" + f.as_posix().replace(":", "\\:") + "':"
+    return ""
+
+
+SCHRIFT = _schrift()
+
+
 def drawtext_ok() -> bool:
     r = subprocess.run(["ffmpeg", "-hide_banner", "-filters"], capture_output=True, text=True)
     return " drawtext " in r.stdout
@@ -541,7 +559,7 @@ def befehl_vorschau(plan: Plan, ziel: Path, hoehe: int, timecode: bool) -> None:
             if not q:
                 vf = passend
                 if text_ok:
-                    vf += (f",drawtext=text='{txt_escape('PLATZHALTER: ' + e.get('platzhalter', ''))}':"
+                    vf += (f",drawtext={SCHRIFT}text='{txt_escape('PLATZHALTER: ' + e.get('platzhalter', ''))}':"
                            f"fontcolor=white:fontsize={h // 18}:x=(w-tw)/2:y=(h-th)/2")
                 cmd = ["ffmpeg", "-y", "-f", "lavfi", "-t", d, "-i", f"color=c=0x333333:s={b}x{h}:r={fps}",
                        *stille, "-vf", vf, "-map", "0:v", "-map", "1:a", "-t", d, *venc, *aenc, str(out)]
@@ -619,9 +637,9 @@ def befehl_vorschau(plan: Plan, ziel: Path, hoehe: int, timecode: bool) -> None:
             n += 1
         if timecode and text_ok:
             etikett = txt_escape(f"{plan.daten.get('projekt', '')} v{plan.daten.get('version', '')}")
-            fk.append(f"{vlabel}drawtext=text='%{{pts\\:hms}}':fontcolor=white:fontsize={h // 22}:"
+            fk.append(f"{vlabel}drawtext={SCHRIFT}text='%{{pts\\:hms}}':fontcolor=white:fontsize={h // 22}:"
                       f"box=1:boxcolor=black@0.55:boxborderw=6:x=w-tw-12:y=12,"
-                      f"drawtext=text='{etikett}':fontcolor=white:fontsize={h // 28}:box=1:boxcolor=black@0.55:"
+                      f"drawtext={SCHRIFT}text='{etikett}':fontcolor=white:fontsize={h // 28}:box=1:boxcolor=black@0.55:"
                       f"boxborderw=6:x=12:y=12[vend]")
             vlabel = "[vend]"
         if len(alabels) > 1:
@@ -664,9 +682,9 @@ def main() -> None:
             print("FEHLER:", f)
         fehler("Plan hat Fehler – erst korrigieren (oder --trotzdem).")
     if a.befehl == "xml":
-        befehl_xml(plan, a.ausgabe or plan.projekt / "export" / f"{stamm}.xml")
+        befehl_xml(plan, a.ausgabe or struktur_pfad(plan.projekt, "xml") / f"{stamm}.xml")
     elif a.befehl == "vorschau":
-        befehl_vorschau(plan, a.ausgabe or plan.projekt / "vorschau" / f"{stamm}.mp4", a.hoehe,
+        befehl_vorschau(plan, a.ausgabe or vorschau_datei(plan.projekt, stamm), a.hoehe,
                         not a.ohne_timecode)
 
 

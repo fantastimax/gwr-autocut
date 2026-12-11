@@ -26,6 +26,7 @@ from urllib.parse import unquote, urlparse
 from xml.etree import ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _ordner import pfad as struktur_pfad  # noqa: E402
 from _gemeinsam import fehler, lade_json, zeitcode  # noqa: E402
 from _kunden import kunde_pfad, profil_ordner  # noqa: E402
 from schnittplan import Plan  # noqa: E402
@@ -219,12 +220,13 @@ def befehl_vergleich(plan_pfad: Path, xml_pfad: Path, projekt: Path | None) -> N
     v = vergleichen(plan, final)
     regeln = regelvorschlaege(v)
     text = bericht(plan, final, v, regeln)
-    ziel = plan.projekt / "analyse" / f"lernbericht_{plan.pfad.stem}.md"
-    ziel.parent.mkdir(exist_ok=True)
+    ziel = struktur_pfad(plan.projekt, "analyse") / f"lernbericht_{plan.pfad.stem}.md"
+    ziel.parent.mkdir(parents=True, exist_ok=True)
     ziel.write_text(text, encoding="utf-8")
     print(text)
     print(f"Bericht: {ziel}")
-    b = lade_json(plan.projekt / "briefing.json") if (plan.projekt / "briefing.json").exists() else {}
+    bj = struktur_pfad(plan.projekt, "briefing_json")
+    b = lade_json(bj) if bj.exists() else {}
     eintrag = {k: val for k, val in v.items() if not k.startswith("_")}
     eintrag.update({"datum": date.today().isoformat(), "projekt": plan.daten.get("projekt"),
                     "kunde": plan.daten.get("kunde") or b.get("kunde"), "typ": b.get("videotyp")})

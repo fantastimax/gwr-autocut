@@ -109,8 +109,16 @@ def clip_id(datei: Path, basis: Path) -> str:
     except ValueError:
         rel = Path(datei.name)
     teile = list(rel.with_suffix("").parts)
+    if len(teile) > 1 and teile[0] == "00 Material":
+        teile = teile[1:]          # 00 Material/A001.mp4 -> A001
+        if len(teile) > 1 and teile[0] == "08 Aufbereitet":
+            teile = ["aufbereitet"] + teile[1:]
+        elif len(teile) > 1 and teile[0] == "02 KI-Videos":
+            teile = ["generiert"] + teile[1:]
+        elif len(teile) > 1 and teile[0][:2].isdigit() and teile[0][2:3] == " ":
+            teile = [teile[0][3:]] + teile[1:]   # 05 Musik/x.mp3 -> Musik__x
     if len(teile) > 1 and teile[0] in ("material", "aufbereitet"):
-        teile = teile[1:]          # material/A001.mp4 und aufbereitet/A001.mov -> A001
+        teile = teile[1:]          # 00 Material/08 Aufbereitet/A001.mov -> A001 (gleiche Zeiten wie das Original)
         # Reframing-Varianten haben dieselben Zeiten wie das Original
         for endung in ("_9x16", "_4x5", "_1x1", "_16x9"):
             if teile[-1].endswith(endung):

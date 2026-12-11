@@ -2,7 +2,7 @@
 name: kundenprofil
 description: "This skill should be used to create, check or update a client's video CI profile: \"Kundenprofil anlegen\", \"neuer Kunde\", \"hier ist das CI-Handbuch\", \"CI von Kunde X\", \"Farben und Schriften von der Website übernehmen\", \"merk dir, dass Kunde X keine schnellen Schnitte mag\", or when a video briefing names a client that has no profile yet in the GWR-Videoschnitt workflow.\n"
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # Kundenprofile
@@ -44,5 +44,5 @@ python3 ${CLAUDE_PLUGIN_ROOT}/scripts/kundenprofil.py ort --setzen "/Volumes/Age
 ## Profil pflegen (das macht den Agenten mit der Zeit besser)
 - Nach Feedbackrunden wiederkehrende Wünsche unter „Gelernte Vorlieben“ mit Datum ergänzen (vorher kurz bestätigen lassen).
 - Projekte unter „Bisherige Projekte“ eintragen (Name, Datum, Ordner).
-- Neue Schreibweisen (Produktnamen, Personen) in `korrekturen.json` des Profils statt nur im Projekt.
+- Neue Schreibweisen (Produktnamen, Personen) in `<profil>/korrekturen.json` des Profils statt nur im Projekt.
 - `stand` in `profil.json` aktualisieren. Keine vertraulichen Kundendaten ablegen, die nicht für Videos gebraucht werden.

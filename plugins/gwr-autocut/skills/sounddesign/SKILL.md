@@ -2,7 +2,7 @@
 name: sounddesign
 description: "This skill should be used when sound effects should be added: \"Sounddesign\", \"Soundeffekte\", \"Whoosh bei den Übergängen\", \"Pop wenn der Text kommt\", \"SFX\", \"mehr Dynamik im Ton\", or when finishing social videos and image films in the GWR-Videoschnitt workflow.\n"
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # Sounddesign
@@ -13,11 +13,11 @@ metadata:
   ```
   python3 ${CLAUDE_PLUGIN_ROOT}/scripts/sounddesign.py index "<sfx-ordner>"
   ```
-- Keine Bibliothek vorhanden? Mit Higgsfield-Werkzeugen nach Soundeffekten suchen/generieren (falls verbunden) und in `sfx/<kategorie>/` speichern, dann indexieren. Lizenz klären.
+- Keine Bibliothek vorhanden? Mit Higgsfield-Werkzeugen nach Soundeffekten suchen/generieren (falls verbunden) und in `00 Material/06 SFX/<kategorie>/` speichern, dann indexieren. Lizenz klären.
 
 ## 2. Automatisch setzen
 ```
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/sounddesign.py vorschlag schnittplan/v005.json --bibliothek "<sfx-ordner>" --stil dezent
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/sounddesign.py vorschlag "00 Material/00 Claude-Files/schnittplan/v005.json" --bibliothek "<sfx-ordner>" --stil dezent
 ```
 - `dezent` (Imagefilm, Corporate): Pop/Klick, wenn Grafiken erscheinen; Whoosh bei Übergängen zu Titeln/Endcard.
 - `social` (Reels, Vlog): zusätzlich Whoosh/Swipe an Schnitten zwischen verschiedenen Clips (mind. 1,5 s Abstand).

@@ -1,4 +1,4 @@
-# Schnittplan-Format (schnittplan/vNNN.json)
+# Schnittplan-Format (00 Material/00 Claude-Files/schnittplan/vNNN.json)
 
 Der Schnittplan ist die einzige Wahrheit über den Schnitt. Vorschau, Premiere-XML und Tabelle werden daraus erzeugt. Jede Version bekommt eine neue Datei (`v001.json`, `v002.json` …), alte Versionen werden nie überschrieben.
 
@@ -12,20 +12,20 @@ Alle Zeiten in **Sekunden** (Dezimalzahlen). Pfade relativ zum Projektordner.
   "sequenz": {"breite": 1920, "hoehe": 1080, "fps": 25},
   "notizen": "v2: Intro gekürzt, Musik leiser (Feedback Runde 1).",
   "hauptspur": [
-    {"id": "s01", "quelle": "material/A001.mp4", "in": 12.34, "out": 18.90, "grund": "Starker Einstieg, Inhaber lacht"},
-    {"id": "s02", "quelle": "material/A001.mp4", "in": 21.10, "out": 27.45, "ton": true, "pegel_db": 0},
-    {"id": "s03", "quelle": "generiert/szene03.mp4", "in": 0, "out": 4.0, "grund": "KI-Szene Drohnenflug"},
+    {"id": "s01", "quelle": "00 Material/A001.mp4", "in": 12.34, "out": 18.90, "grund": "Starker Einstieg, Inhaber lacht"},
+    {"id": "s02", "quelle": "00 Material/A001.mp4", "in": 21.10, "out": 27.45, "ton": true, "pegel_db": 0},
+    {"id": "s03", "quelle": "00 Material/02 KI-Videos/szene03.mp4", "in": 0, "out": 4.0, "grund": "KI-Szene Drohnenflug"},
     {"id": "s04", "platzhalter": "Totale Backstube im Morgenlicht", "dauer": 3.0},
-    {"id": "s05", "quelle": "grafik/endcard.png", "dauer": 2.5}
+    {"id": "s05", "quelle": "00 Material/07 Grafik/endcard.png", "dauer": 2.5}
   ],
   "ueberlagerungen": [
-    {"id": "b01", "quelle": "material/B014.mp4", "in": 3.0, "out": 6.2, "an": "s02", "versatz": 1.0,
+    {"id": "b01", "quelle": "00 Material/B014.mp4", "in": 3.0, "out": 6.2, "an": "s02", "versatz": 1.0,
      "spur": 2, "ton": false, "grund": "Hände im Teig während er über Handwerk spricht"},
-    {"id": "g01", "quelle": "grafik/logo.png", "dauer": 3.0, "start": 0.5, "spur": 3,
+    {"id": "g01", "quelle": "00 Material/07 Grafik/logo.png", "dauer": 3.0, "start": 0.5, "spur": 3,
      "rahmen": {"x": 0.75, "y": 0.80, "breite": 0.2}}
   ],
   "ton": [
-    {"id": "m01", "quelle": "musik/track.mp3", "in": 0, "start": 0, "pegel_db": -20,
+    {"id": "m01", "quelle": "00 Material/05 Musik/track.mp3", "in": 0, "start": 0, "pegel_db": -20,
      "einblenden": 1.0, "ausblenden": 2.5, "spur": 3}
   ],
   "marker": [
@@ -65,10 +65,10 @@ Look/Farbe wirken in der Vorschau; in Premiere werden sie in der Finalisierung p
 ## Werkzeuge
 
 ```
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/schnittplan.py pruefen  schnittplan/v002.json
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/schnittplan.py tabelle  schnittplan/v002.json -o schnittplan/v002.md
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/schnittplan.py vorschau schnittplan/v002.json
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/schnittplan.py xml      schnittplan/v002.json
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/schnittplan.py pruefen  "00 Material/00 Claude-Files/schnittplan/v002.json"
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/schnittplan.py tabelle  "00 Material/00 Claude-Files/schnittplan/v002.json" -o "00 Material/00 Claude-Files/schnittplan/v002.md"
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/schnittplan.py vorschau "00 Material/00 Claude-Files/schnittplan/v002.json"
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/schnittplan.py xml      "00 Material/00 Claude-Files/schnittplan/v002.json"
 ```
 (Windows: `python` statt `python3`.)
 

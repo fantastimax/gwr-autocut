@@ -34,7 +34,7 @@ Ablauf allgemein:
 
 ## Bekannte Stolpersteine
 - Panel zeigt „Warten auf Claude…“ → MCP-Server nicht registriert oder Claude läuft nicht.
-- Pfade mit Umlauten/Leerzeichen: XML nutzt URL-kodierte `file://localhost/…`-Pfade; falls Premiere Medien als „offline“ zeigt, in Premiere „Medien verknüpfen“ auf den `material/`-Ordner.
+- Pfade mit Umlauten/Leerzeichen: XML nutzt URL-kodierte `file://localhost/…`-Pfade; falls Premiere Medien als „offline“ zeigt, in Premiere „Medien verknüpfen“ auf den `00 Material/`-Ordner.
 - Bildraten-Mix (25/30/50 fps): Sequenz-fps steht im Schnittplan; Premiere konformiert automatisch.
 - Werkzeugnamen unterscheiden sich je Server – vor Nutzung die verfügbaren Tools ansehen, nicht raten.
 - Deutsche Premiere: Effektnamen lokalisiert („Lumetri-Farbe“ statt „Lumetri Color“); doppelte Eigenschaftsnamen über `property_index` ansprechen.

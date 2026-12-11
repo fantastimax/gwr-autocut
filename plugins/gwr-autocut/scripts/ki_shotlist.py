@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""KI-Shotlist (generiert/shotlist.json): Planung, Freigaben, Downloads, Kosten und Übergabe an den Schnitt.
+"""KI-Shotlist (00 Material/00 Claude-Files/ki/shotlist.json): Planung, Freigaben, Downloads, Kosten und Übergabe an den Schnitt.
 
   anlegen <projekt>                         Shotlist aus briefing.json (+ Szenenliste) anlegen
   pruefen <shotlist>                        Vollständigkeit, Elemente, Dateien, Freigaben, Dauern
@@ -30,15 +30,18 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _ordner import KI_ZIELE, ordner as struktur_ordner, pfad as struktur_pfad, projekt_von as struktur_projekt_von  # noqa: E402
 from _gemeinsam import clip_id, fehler, ffprobe, lade_json, speichere_json, zeitcode  # noqa: E402
 
-ARTEN_ORDNER = {"keyframe": "keyframes", "video": "clips", "vo": "vo", "musik": "musik", "element": "elemente"}
 MAX_KI_DAUER = 10.0
 
 
 def projekt_von(shotlist: Path) -> Path:
     s = shotlist.resolve()
-    return s.parent.parent if s.parent.name == "generiert" else s.parent
+    gefunden = struktur_projekt_von(s)
+    if gefunden:
+        return gefunden
+    return s.parent.parent if s.parent.name == "generiert" else s.parent   # alte Struktur (vor 0.8)
 
 
 def leerer_shot(nr: str, **werte) -> dict:
@@ -54,10 +57,11 @@ def leerer_shot(nr: str, **werte) -> dict:
 # ---------------------------------------------------------------- anlegen / pruefen / tabelle
 
 def befehl_anlegen(projekt: Path) -> None:
-    ziel = projekt / "generiert" / "shotlist.json"
+    ziel = struktur_pfad(projekt, "shotlist")
     if ziel.exists():
         fehler(f"Shotlist existiert schon: {ziel}")
-    b = lade_json(projekt / "briefing.json") if (projekt / "briefing.json").exists() else {}
+    bj = struktur_pfad(projekt, "briefing_json")
+    b = lade_json(bj) if bj.exists() else {}
     fmt = (b.get("formate") or ["16:9"])[0]
     breite, hoehe = {"9:16": (1080, 1920), "4:5": (1080, 1350), "1:1": (1080, 1080)}.get(fmt, (1920, 1080))
     shots = []
@@ -210,7 +214,7 @@ def befehl_kontaktbogen(pfad: Path, art: str) -> None:
     bogen = Image.new("RGB", (spalten * breite, zeilen * hoehe), "white")
     for i, k in enumerate(kacheln):
         bogen.paste(k, ((i % spalten) * breite, (i // spalten) * hoehe))
-    ziel = projekt / "generiert" / f"freigabe_{art}.jpg"
+    ziel = struktur_ordner(projekt, "ki") / f"freigabe_{art}.jpg"
     bogen.save(ziel, quality=85)
     print(f"Freigabe-Übersicht: {ziel}")
 
@@ -238,7 +242,8 @@ def finde_ziel(d: dict, art: str, shot: str | None, eid: str | None) -> dict:
 
 
 def protokoll(projekt: Path, zeile: str) -> None:
-    p = projekt / "generiert" / "prompts.md"
+    p = struktur_pfad(projekt, "prompts")
+    p.parent.mkdir(parents=True, exist_ok=True)
     neu = not p.exists()
     with p.open("a", encoding="utf-8") as f:
         if neu:
@@ -258,7 +263,7 @@ def befehl_laden(pfad: Path, a) -> None:
         endung = Path(a.datei).suffix
     name = {"keyframe": f"shot{a.shot}", "video": f"shot{a.shot}", "vo": "vo", "musik": "musik",
             "element": a.id}[a.art] + f"_v{version}{endung}"
-    ordner = projekt / "generiert" / ARTEN_ORDNER[a.art]
+    ordner = projekt / KI_ZIELE[a.art]
     ordner.mkdir(parents=True, exist_ok=True)
     ziel = ordner / name
     if a.url:
@@ -271,7 +276,7 @@ def befehl_laden(pfad: Path, a) -> None:
             fehler(f"Download fehlgeschlagen ({e}). Netzwerkzugriff prüfen oder Datei manuell laden und mit --datei übergeben.")
     else:
         shutil.copy(a.datei, ziel)
-    ziel_obj.update({"datei": str(ziel.relative_to(projekt)), "version": version, "status": "erzeugt"})
+    ziel_obj.update({"datei": ziel.relative_to(projekt).as_posix(), "version": version, "status": "erzeugt"})
     for feld in ("prompt", "modell", "seed", "job", "kosten"):
         wert = getattr(a, feld)
         if wert not in (None, ""):
@@ -320,7 +325,8 @@ def befehl_kosten(pfad: Path) -> None:
     gesamt = sum(summe.values()) + vo + musik + elemente
     print(f"Keyframes {summe['keyframe']:g} · Videos {summe['video']:g} · VO {vo:g} · Musik {musik:g} · "
           f"Elemente {elemente:g}  →  gesamt {gesamt:g} Credits (letzte Version je Shot)")
-    b = lade_json(projekt / "briefing.json") if (projekt / "briefing.json").exists() else {}
+    bj = struktur_pfad(projekt, "briefing_json")
+    b = lade_json(bj) if bj.exists() else {}
     budget = (b.get("ki") or {}).get("budget_credits")
     if budget:
         print(f"Budget {budget} Credits – {'im Rahmen' if gesamt <= float(budget) else 'ÜBERSCHRITTEN'}")
@@ -339,7 +345,7 @@ def vo_abschnitte(d: dict, projekt: Path) -> dict[str, tuple[float, float]]:
     if not vo.get("datei"):
         return {}
     cid = clip_id((projekt / vo["datei"]).resolve(), projekt)
-    tsv = projekt / "analyse" / cid / "woerter.tsv"
+    tsv = struktur_pfad(projekt, "analyse") / cid / "woerter.tsv"
     if not tsv.exists():
         print(f"Hinweis: VO noch nicht analysiert – erst: analyse.py \"{projekt}\" --nur {vo['datei']}")
         return {}
@@ -428,8 +434,7 @@ def befehl_zu_schnittplan(pfad: Path, ziel: Path | None) -> None:
                     "pegel_db": float(m.get("pegel_db", -12)),
                     "ducking": {"unter_sprache_db": float(m.get("ducking_db", -24)), "rampe": 0.4},
                     "einblenden": 0.5, "ausblenden": 2.0})
-    ordner = projekt / "schnittplan"
-    ordner.mkdir(exist_ok=True)
+    ordner = struktur_ordner(projekt, "schnittplan")
     if not ziel:
         vorhanden = sorted(ordner.glob("v[0-9][0-9][0-9].json"))
         nr = int(vorhanden[-1].stem[1:]) + 1 if vorhanden else 1
@@ -458,7 +463,7 @@ def main() -> None:
     k.add_argument("--art", choices=["keyframe", "video"], default="keyframe")
     lad = sub.add_parser("laden")
     lad.add_argument("shotlist", type=Path)
-    lad.add_argument("--art", choices=list(ARTEN_ORDNER), required=True)
+    lad.add_argument("--art", choices=list(KI_ZIELE), required=True)
     lad.add_argument("--shot")
     lad.add_argument("--id")
     quelle = lad.add_mutually_exclusive_group(required=True)
@@ -468,7 +473,7 @@ def main() -> None:
         lad.add_argument(f"--{f}")
     st = sub.add_parser("setzen")
     st.add_argument("shotlist", type=Path)
-    st.add_argument("--art", choices=list(ARTEN_ORDNER), required=True)
+    st.add_argument("--art", choices=list(KI_ZIELE), required=True)
     st.add_argument("--shot", help="Shot-Nummer oder 'alle'")
     st.add_argument("--id")
     st.add_argument("paare", nargs="+")

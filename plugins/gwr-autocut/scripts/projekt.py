@@ -10,8 +10,15 @@
   python projekt.py premiere-suchen [ORDNER] [--anzahl 8]
         Premiere-Projektdateien (.prproj) im Ordner (rekursiv), neueste zuerst.
   python projekt.py anlegen <zielordner> ["Name"] [--premiere DATEI.prproj] [--material ORDNER]
-        Neues AutoCut-Projekt anlegen. Mit --premiere wird in eine bestehende Premiere-Datei gearbeitet,
-        mit --material wird Rohmaterial an seinem Ort verwendet (nicht kopiert).
+        Neues Projekt mit der festen Struktur (00 Material · 01 Projekt · 02 Export · 03 Final) anlegen.
+        --premiere: bestehende Premiere-Datei (wird beim Ordnen nach 01 Projekt gebracht),
+        --material: Ausgangsmaterial von außerhalb wird nach 00 Material KOPIERT (Original bleibt unberührt).
+  python projekt.py ordnen <projektordner> [--ausfuehren] [--ohne-umbenennen]
+        Bringt einen vorgefundenen Ordner in die feste Struktur. Ohne --ausfuehren nur der Plan (nichts passiert).
+  python projekt.py rueckgaengig <protokoll.json>
+        Macht ein Ordnen anhand seines Protokolls rückgängig.
+  python projekt.py version <projektordner> [--art prproj|aep] [--name STAMM]
+        Nächster freier Dateiname für eine neue Projektversion in 01 Projekt (z. B. Name_03.prproj).
 """
 from __future__ import annotations
 
@@ -24,11 +31,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _gemeinsam import fehler, lade_json, speichere_json  # noqa: E402
+from _ordner import naechste_version, stamm_name, versionen  # noqa: E402
+from _ordner import ist_projekt as struktur_ist_projekt, pfad as struktur_pfad  # noqa: E402
+from _ordnen import befehl_ordnen, befehl_rueckgaengig  # noqa: E402
 from _kunden import KONFIG  # noqa: E402
 
 HIER = Path(__file__).resolve().parent
 MARKER = ("briefing.json", "ablauf.md", "schnittplan")
-IGNORIEREN = {"material", "analyse", "aufbereitet", "generiert", "vorschau", "export", "node_modules", ".git"}
+IGNORIEREN = {"material", "analyse", "aufbereitet", "generiert", "vorschau", "export", "node_modules", ".git",
+              "00 Material", "01 Projekt", "02 Export", "03 Final"}
 
 
 def konfig() -> dict:
@@ -46,7 +57,16 @@ def basis_ordner() -> Path | None:
 
 
 def ist_projekt(p: Path) -> bool:
-    return (p / "briefing.json").exists() or ((p / "schnittplan").is_dir() and (p / "material").is_dir())
+    return struktur_ist_projekt(p) or (p / "briefing.json").exists() or \
+        ((p / "schnittplan").is_dir() and (p / "material").is_dir())   # alte Struktur (vor 0.8)
+
+
+def datei(p: Path, name: str) -> Path:
+    """Struktur-Datei bzw. -Ordner; fällt bei alten Projekten auf die frühere Lage zurück."""
+    neu = struktur_pfad(p, name)
+    alt = {"briefing_json": "briefing.json", "ablauf": "ablauf.md", "feedback": "feedback.md",
+           "schnittplan": "schnittplan", "shotlist": "generiert/shotlist.json", "export": "vorschau"}.get(name)
+    return neu if neu.exists() or not alt or not (p / alt).exists() else p / alt
 
 
 def projekte_finden(basis: Path, tiefe: int = 3) -> list[Path]:
@@ -67,8 +87,8 @@ def projekte_finden(basis: Path, tiefe: int = 3) -> list[Path]:
 
 def letzte_aenderung(p: Path) -> float:
     zeiten = [p.stat().st_mtime]
-    for unter in ("briefing.json", "ablauf.md", "feedback.md", "schnittplan", "vorschau", "generiert/shotlist.json"):
-        q = p / unter
+    for unter in ("briefing_json", "ablauf", "feedback", "schnittplan", "export", "shotlist"):
+        q = datei(p, unter)
         if q.exists():
             zeiten.append(q.stat().st_mtime)
             if q.is_dir():
@@ -77,11 +97,11 @@ def letzte_aenderung(p: Path) -> float:
 
 
 def stand(p: Path) -> dict:
-    b = lade_json(p / "briefing.json") if (p / "briefing.json").exists() else {}
-    plaene = sorted((p / "schnittplan").glob("*.json")) if (p / "schnittplan").exists() else []
+    b = lade_json(datei(p, "briefing_json")) if datei(p, "briefing_json").exists() else {}
+    plaene = sorted(datei(p, "schnittplan").glob("*.json")) if datei(p, "schnittplan").exists() else []
     offen, erledigt, naechster = 0, 0, None
-    if (p / "ablauf.md").exists():
-        for z in (p / "ablauf.md").read_text(encoding="utf-8").splitlines():
+    if datei(p, "ablauf").exists():
+        for z in datei(p, "ablauf").read_text(encoding="utf-8").splitlines():
             if z.startswith("|") and z.rstrip().endswith("☐ |"):
                 offen += 1
                 if naechster is None:
@@ -90,13 +110,15 @@ def stand(p: Path) -> dict:
             elif z.startswith("|") and ("☑ |" in z or "✔ |" in z):
                 erledigt += 1
     runden = 0
-    if (p / "feedback.md").exists():
-        runden = sum(1 for z in (p / "feedback.md").read_text(encoding="utf-8").splitlines() if z.startswith("## Runde"))
+    if datei(p, "feedback").exists():
+        runden = sum(1 for z in datei(p, "feedback").read_text(encoding="utf-8").splitlines() if z.startswith("## Runde"))
     return {"name": b.get("projekt") or p.name, "pfad": str(p), "kunde": b.get("kunde"), "typ": b.get("videotyp"),
             "material": b.get("material"), "premiere_projekt": b.get("premiere_projekt"),
             "letzter_plan": plaene[-1].name if plaene else None, "plaene": len(plaene),
             "schritte_offen": offen, "schritte_erledigt": erledigt, "naechster_schritt": naechster,
-            "feedbackrunden": runden, "geaendert": time.strftime("%d.%m.%Y %H:%M", time.localtime(letzte_aenderung(p)))}
+            "feedbackrunden": runden,
+            "projektdateien": [f.name for _, f in versionen(p, ".prproj") + versionen(p, ".aep")],
+            "struktur": "ok" if struktur_ist_projekt(p) else "alt – 'projekt.py ordnen' ausführen", "geaendert": time.strftime("%d.%m.%Y %H:%M", time.localtime(letzte_aenderung(p)))}
 
 
 def befehl_basis(setzen: str | None) -> None:
@@ -137,6 +159,11 @@ def befehl_status(p: Path) -> None:
     if not ist_projekt(p):
         fehler(f"Kein AutoCut-Projekt: {p}")
     d = stand(p)
+    from _ordnen import Planer
+    pl = Planer(p, True)
+    pl.planen()
+    if d["struktur"] == "ok" and pl.zuege:
+        d["struktur"] = f"{len(pl.zuege)} Datei(en)/Ordner liegen falsch – 'projekt.py ordnen' zeigt den Plan"
     for k, v in d.items():
         print(f"{k:18} {v}")
 
@@ -160,7 +187,7 @@ def befehl_anlegen(ziel: Path, name: str | None, premiere: Path | None, material
     if material and not material.exists():
         fehler(f"Material-Ordner nicht gefunden: {material}")
     subprocess.run([sys.executable, str(HIER / "neues_projekt.py"), str(ziel), name or ziel.name], check=True)
-    datei = ziel / "briefing.json"
+    datei = struktur_pfad(ziel, "briefing_json")
     b = lade_json(datei) if datei.exists() else {}
     b["projekt"] = b.get("projekt") or name or ziel.name
     b["projektordner"] = str(ziel.resolve())
@@ -168,13 +195,26 @@ def befehl_anlegen(ziel: Path, name: str | None, premiere: Path | None, material
     if premiere:
         b["premiere_projekt"] = str(premiere.resolve())
     if material:
-        b["material_ordner"] = str(material.resolve())
+        material = material.resolve()
+        ziel_mat = struktur_pfad(ziel, "material")
+        if ziel.resolve() in material.parents or material == ziel.resolve():
+            print("Material liegt im Projektordner – wird mit 'projekt.py ordnen' nach 00 Material gebracht.")
+        else:
+            import shutil
+            kopie = ziel_mat / material.name
+            if kopie.exists():
+                print(f"Schon vorhanden, nicht kopiert: {kopie}")
+            else:
+                print(f"Kopiere Ausgangsmaterial nach {kopie} …")
+                shutil.copytree(material, kopie)
+            b["material_quelle"] = str(material)
+        b["material_ordner"] = str(ziel_mat)
     speichere_json(datei, b)
     print(f"Projektdaten gespeichert: {datei}")
     if premiere:
         print(f"Arbeitet in bestehende Premiere-Datei: {premiere}")
-    if material:
-        print(f"Rohmaterial wird an seinem Ort verwendet: {material}")
+    if premiere and struktur_pfad(ziel, "projekt") not in premiere.resolve().parents:
+        print("Hinweis: Die Premiere-Datei liegt nicht in 01 Projekt – 'projekt.py ordnen' bringt sie dorthin.")
 
 
 def main() -> None:
@@ -196,7 +236,37 @@ def main() -> None:
     an.add_argument("name", nargs="?")
     an.add_argument("--premiere", type=Path)
     an.add_argument("--material", type=Path)
+    o = sub.add_parser("ordnen")
+    o.add_argument("projekt", type=Path)
+    o.add_argument("--ausfuehren", action="store_true", help="Plan wirklich ausführen (sonst nur anzeigen)")
+    o.add_argument("--ohne-umbenennen", action="store_true", help="Projektdateien nicht auf _0X umbenennen")
+    o.add_argument("--json", action="store_true")
+    rg = sub.add_parser("rueckgaengig")
+    rg.add_argument("protokoll", type=Path)
+    v = sub.add_parser("version")
+    v.add_argument("projekt", type=Path)
+    v.add_argument("--art", choices=["prproj", "aep"], default="prproj")
+    v.add_argument("--name", help="Dateistamm (Standard: von der letzten Version bzw. dem Projektnamen)")
     a = p.parse_args()
+    if a.befehl == "ordnen":
+        befehl_ordnen(a.projekt.expanduser().resolve(), a.ausfuehren, not a.ohne_umbenennen, a.json)
+        return
+    if a.befehl == "rueckgaengig":
+        befehl_rueckgaengig(a.protokoll.expanduser().resolve())
+        return
+    if a.befehl == "version":
+        proj = a.projekt.expanduser().resolve()
+        endung = "." + a.art
+        vorhanden = versionen(proj, endung)
+        if a.name:
+            stamm = stamm_name(a.name)
+        elif vorhanden:
+            stamm = vorhanden[-1][1].stem.rsplit("_", 1)[0]
+        else:
+            b = lade_json(datei(proj, "briefing_json")) if datei(proj, "briefing_json").exists() else {}
+            stamm = stamm_name(b.get("projekt") or proj.name) + ("_AE" if a.art == "aep" else "")
+        print(naechste_version(proj, stamm, endung))
+        return
     if a.befehl == "basis":
         befehl_basis(a.setzen)
     elif a.befehl == "liste":

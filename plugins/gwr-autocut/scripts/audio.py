@@ -24,6 +24,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _ordner import ausgangsmaterial, pfad  # noqa: E402
 from _gemeinsam import AUDIO_ENDUNGEN, VIDEO_ENDUNGEN, brauche, fehler, ffprobe, mediendateien  # noqa: E402
 
 PROFILE = {
@@ -57,10 +58,10 @@ def aufbereiten(datei: Path, projekt: Path, profil: str, netz: int | None, ziel_
         print(f"• {datei.name}: kein Ton – übersprungen")
         return None
     try:
-        rel = datei.relative_to(projekt / "material")
+        rel = datei.relative_to(pfad(projekt, "material"))
     except ValueError:
         rel = Path(datei.name)
-    ziel = projekt / "aufbereitet" / rel.with_suffix(".mov" if meta["hat_video"] else ".wav")
+    ziel = pfad(projekt, "aufbereitet") / rel.with_suffix(".mov" if meta["hat_video"] else ".wav")
     ziel.parent.mkdir(parents=True, exist_ok=True)
     vor = brumm_filter(netz) + PROFILE[profil]
     m = messen(datei, vor)
@@ -108,12 +109,13 @@ def main() -> None:
               f"Umfang (LRA): {float(w['input_lra']):.1f} LU")
         return
     projekt = args.projekt.resolve()
-    dateien = [args.nur.resolve()] if args.nur else mediendateien(projekt / "material",
-                                                                  VIDEO_ENDUNGEN | AUDIO_ENDUNGEN)
+    dateien = [args.nur.resolve()] if args.nur else ausgangsmaterial(projekt,
+                                                                     VIDEO_ENDUNGEN | AUDIO_ENDUNGEN)
     if not dateien:
-        fehler("Keine Clips in material/ gefunden.")
+        fehler("Keine Clips im Ausgangsmaterial ('00 Material') gefunden.")
     fertig = [d for d in (aufbereiten(f, projekt, args.profil, args.brumm, args.ziel) for f in dateien) if d]
-    print(f"\n{len(fertig)} Clips aufbereitet. Im Schnittplan 'material/…' durch 'aufbereitet/….mov' ersetzen.")
+    print(f"\n{len(fertig)} Clips aufbereitet. Im Schnittplan '00 Material/…' durch "
+          "'00 Material/08 Aufbereitet/….mov' ersetzen.")
 
 
 if __name__ == "__main__":

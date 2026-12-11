@@ -2,7 +2,7 @@
 name: video-setup
 description: "This skill should be used when the user wants to \"den Videoschnitt einrichten\", \"Setup prüfen\", \"Premiere verbinden\", \"funktioniert der Video-Agent?\", installs the GWR-Videoschnitt plugin on a new computer, or when another video skill reports a missing tool (ffmpeg, Whisper, Premiere-MCP).\n"
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # Setup & Verbindungscheck
@@ -41,10 +41,10 @@ Frage nach dem gemeinsamen Agentur-Ordner für Kundenprofile und setze ihn: `pyt
 
 ## 5. Testlauf
 1. Testprojekt anlegen: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/neues_projekt.py "<ordner>/_test"`.
-2. Nutzer bittet, einen kurzen Clip mit Sprache in `_test/material/` zu legen (oder ein vorhandenes Video nennen und kopieren).
+2. Nutzer bittet, einen kurzen Clip mit Sprache in `_test/00 Material/` zu legen (oder ein vorhandenes Video nennen und kopieren).
 3. `analyse.py` auf das Testprojekt, Kontaktbogen und Transkript ansehen.
 4. Mini-Schnittplan mit zwei Segmenten schreiben, `vorschau` und `xml` erzeugen, XML in Premiere importieren (per MCP oder Nutzer: Datei > Importieren).
-4b. Falls AE verbunden: eine Test-Komp `GFX_test_Titel` mit einem Text in `_test/ae/test_effekte.aep` bauen, speichern, per `import_ae_comps` in Premiere holen und auf V2 legen, Standbild exportieren.
+4b. Falls AE verbunden: eine Test-Komp `GFX_test_Titel` mit einem Text in `_test/01 Projekt/test_AE_01.aep` bauen, speichern, per `import_ae_comps` in Premiere holen und auf V2 legen, Standbild exportieren.
 5. Ergebnis zusammenfassen: was läuft, was fehlt.
 
 ## Abschluss

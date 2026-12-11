@@ -28,6 +28,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _ordner import ausgangsmaterial, ordner as struktur_ordner, pfad as struktur_pfad  # noqa: E402
 from _gemeinsam import (VIDEO_ENDUNGEN, AUDIO_ENDUNGEN, brauche, clip_id, ffprobe,  # noqa: E402
                         mediendateien, speichere_json, zeitcode, lade_json)
 
@@ -248,7 +249,7 @@ def transkript_dateien(tr: dict, ordner: Path) -> int:
 
 def analysiere(datei: Path, projekt: Path, args, tr: Transkribierer | None) -> dict:
     cid = clip_id(datei, projekt)
-    ordner = projekt / "analyse" / cid
+    ordner = struktur_pfad(projekt, "analyse") / cid
     fertig = ordner / "meta.json"
     if fertig.exists() and not args.neu:
         print(f"• {cid}: schon analysiert – übersprungen")
@@ -294,7 +295,7 @@ def uebersicht(projekt: Path, metas: list[dict]) -> None:
          "| Clip | Dauer | Format | fps | Ton | Szenen | Wörter | Anfang des Transkripts |",
          "|---|---|---|---|---|---|---|---|"]
     for m in metas:
-        ordner = projekt / "analyse" / m["clip_id"]
+        ordner = struktur_pfad(projekt, "analyse") / m["clip_id"]
         anfang = ""
         txt = ordner / "transkript.txt"
         if txt.exists():
@@ -307,14 +308,16 @@ def uebersicht(projekt: Path, metas: list[dict]) -> None:
                  f"{anfang.replace('|', '/')} |")
     gesamt = sum(m["dauer"] for m in metas)
     z += ["", f"{len(metas)} Clips, Gesamtlänge {zeitcode(gesamt)}.", ""]
-    (projekt / "analyse" / "uebersicht.md").write_text("\n".join(z), encoding="utf-8")
+    struktur_ordner(projekt, "analyse")
+    (struktur_pfad(projekt, "analyse") / "uebersicht.md").write_text("\n".join(z), encoding="utf-8")
 
 
 def main() -> None:
     p = argparse.ArgumentParser(description="Rohmaterial sichten und loggen")
     p.add_argument("projekt", type=Path)
-    p.add_argument("--ordner", nargs="*", default=["material", "generiert"],
-                   help="Unterordner mit Medien (Standard: material generiert)")
+    p.add_argument("--ordner", nargs="*", default=None,
+                   help="Unterordner mit Medien, relativ zum Projekt (Standard: Ausgangsmaterial in "
+                        "'00 Material' + '00 Material/02 KI-Videos')")
     p.add_argument("--nur", type=Path, help="nur diese eine Datei analysieren")
     p.add_argument("--sprache", default="de", help="Sprache fürs Transkript (de, en, … oder 'auto')")
     p.add_argument("--modell", default="large-v3", help="Whisper-Modell (z. B. large-v3, medium, small)")
@@ -332,10 +335,14 @@ def main() -> None:
         dateien = [args.nur.resolve()]
     else:
         dateien = []
-        for o in args.ordner:
-            dateien += mediendateien(projekt / o, VIDEO_ENDUNGEN | AUDIO_ENDUNGEN)
+        endungen = VIDEO_ENDUNGEN | AUDIO_ENDUNGEN
+        if args.ordner is None:
+            dateien = ausgangsmaterial(projekt, endungen) + mediendateien(struktur_pfad(projekt, "ki_videos"), endungen)
+        else:
+            for o in args.ordner:
+                dateien += mediendateien(projekt / o, endungen)
     if not dateien:
-        print("Keine Mediendateien gefunden. Liegt das Material in", projekt / "material", "?")
+        print("Keine Mediendateien gefunden. Liegt das Material in", struktur_pfad(projekt, "material"), "?")
         sys.exit(1)
 
     tr = None
@@ -347,9 +354,9 @@ def main() -> None:
 
     metas = [analysiere(d, projekt, args, tr) for d in dateien]
     # Übersicht immer über alle bisher analysierten Clips
-    alle = [lade_json(m) for m in sorted((projekt / "analyse").glob("*/meta.json"))]
+    alle = [lade_json(m) for m in sorted(struktur_pfad(projekt, "analyse").glob("*/meta.json"))]
     uebersicht(projekt, alle)
-    print(f"\nFertig: {len(metas)} Clips. Übersicht: {projekt / 'analyse' / 'uebersicht.md'}")
+    print(f"\nFertig: {len(metas)} Clips. Übersicht: {struktur_pfad(projekt, 'analyse') / 'uebersicht.md'}")
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 name: effekt-szenen
 description: "This skill should be used whenever a scene needs effects work in After Effects: \"in After Effects\", \"in AE bauen\", \"Dynamic Link\", \"Compositing\", \"Tracking\", \"Logo aufs Trikot/Produkt\", \"Keying/Greenscreen\", \"Retusche\", \"Screen ersetzen\", \"Partikel\", \"3D-Titel\", \"Effekt-Szene\", \"animierte Grafik in AE\", or when a cut plan segment carries an `ae` entry in the GWR-Videoschnitt workflow. Premiere stays the cutting master; effect scenes come back as Dynamic Links.\n"
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # Effekt-Szenen in After Effects (Dynamic Link)
@@ -19,7 +19,8 @@ Fehlt etwas: Skill `video-setup` (Abschnitt After Effects). Nicht auf gerenderte
 Effektbasiert = alles, was Premiere nicht mit Schnitt, Blende, Lumetri oder Bewegung/Skalierung erledigt: Compositing, Tracking, Keying, Retusche, Logos/Elemente ins Bild setzen, Bildmontagen, Partikel, 3D, Grafik-Animationen (Titel, Bauchbinden, Kennzahlen, Endcards, Kinetic Type). Zoom, Reframing, Speed, Farbe und Blenden bleiben in Premiere.
 
 ## 2. AE-Projekt
-- Pro Videoprojekt **ein** AE-Projekt: `<projekt>/ae/<kürzel>_effekte.aep`, bei Premiere-Bestandsprojekten neben der `.prproj` (`<name>_AE.aep`). In `briefing.json` als `ae_projekt` vermerken.
+- Pro Videoprojekt **ein** AE-Projekt in `01 Projekt`: `<Name>_AE_01.aep` (Name: `projekt.py version "<projekt>" --art aep`). Dateien, die für AE gebaut werden (Tracking-Daten, Masken, freigestellte Logos, AE-Renderings), nach `00 Material/01 AE-Importe/`.
+- Versionen: Premiere verlinkt per Dynamic Link genau eine `.aep`-Datei. Darum in der verlinkten Version weiterarbeiten und speichern; eine neue AE-Version (`_AE_02`) nur zusammen mit einer neuen Premiere-Version anlegen und dort die Dynamic-Link-Clips auf die neue Datei umstellen (`replace_clip` bzw. „Durch After Effects-Komposition ersetzen“). In `00 Material/00 Claude-Files/briefing.json` als `ae_projekt` vermerken.
 - Ist es nicht offen: Nutzer bitten, es in AE zu öffnen, oder nach Rückfrage `ae_do project.open` / `project.new` + `ae_save_project`.
 - Ordner in AE: `FX`, `GFX`, `Footage`, `Vorlagen`. Komps im Sequenzformat.
 

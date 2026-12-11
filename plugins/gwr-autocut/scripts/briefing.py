@@ -19,6 +19,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _ordner import pfad as struktur_pfad  # noqa: E402
 from _gemeinsam import fehler, lade_json, speichere_json  # noqa: E402
 from _kunden import kunde_pfad  # noqa: E402
 
@@ -146,6 +147,8 @@ def als_markdown(b: dict) -> str:
 def ablauf(b: dict, projekt: Path) -> list[tuple[str, str, str]]:
     """[(Schritt, Skill, Hinweis)]"""
     s: list[tuple[str, str, str]] = []
+    s.append(("Ordnerstruktur prüfen/ordnen (00 Material · 01 Projekt · 02 Export · 03 Final)", "video-briefing",
+              "projekt.py ordnen – erst Plan zeigen, dann ausführen"))
     mat, typ, vo = b.get("material"), b.get("videotyp"), b.get("voiceover")
     if b.get("kunde") and not kunde_pfad(b["kunde"]):
         s.append(("Kundenprofil anlegen", "kundenprofil", f"Profil '{b['kunde']}' existiert noch nicht"))
@@ -175,7 +178,7 @@ def ablauf(b: dict, projekt: Path) -> list[tuple[str, str, str]]:
              "imagefilm": "Szenenliste als Reihenfolge"}.get(typ, "")
     s.append(("Erster Schnitt (Schnittplan v001)", "video-schnitt", modus))
     if b.get("grafiken"):
-        s.append(("Grafiken bauen", "motion-graphics", ", ".join(b["grafiken"])))
+        s.append(("Grafiken bauen (After Effects, Dynamic Link)", "motion-graphics", ", ".join(b["grafiken"])))
     s.append(("Look festlegen/angleichen", "farb-looks", "Kunden-Look, falls vorhanden"))
     if b.get("sounddesign") and b["sounddesign"] != "aus":
         s.append(("Sounddesign", "sounddesign", b["sounddesign"]))
@@ -190,8 +193,9 @@ def ablauf(b: dict, projekt: Path) -> list[tuple[str, str, str]]:
     s.append(("Qualitätsprüfung durch Prüf-Agent", "schnitt-pruefer", "vor jeder Übergabe"))
     s.append(("Vorschau + XML → Feedback einholen", "video-schnitt", "Timecode-Feedback"))
     s.append(("Feedbackrunden", "video-feedback", "bis Abnahme"))
-    s.append(("Finalisieren & Export", "video-finalisieren", ", ".join(b.get("abgabe", {}).get("exporte", [])) or
-              ", ".join(formate)))
+    s.append(("Effekt-Szenen in After Effects (Dynamic Link)", "effekt-szenen", "alle 'ae'-Einträge des Plans"))
+    s.append(("Finalisieren & Export → finale Datei(en) nach 03 Final", "video-finalisieren",
+              ", ".join(b.get("abgabe", {}).get("exporte", [])) or ", ".join(formate)))
     s.append(("Aus der Abgabe lernen (KI-Schnitt vs. final)", "video-lernen", "finale Sequenz als XML exportieren"))
     return s
 
@@ -215,7 +219,7 @@ def main() -> None:
         print(json.dumps(VORLAGE, indent=2, ensure_ascii=False))
         return
     projekt = a.projekt.resolve()
-    datei = projekt / "briefing.json"
+    datei = struktur_pfad(projekt, "briefing_json")
     if a.befehl == "speichern":
         try:
             neu = json.loads(a.json)
@@ -229,7 +233,8 @@ def main() -> None:
         annahmen = standard_ergaenzen(b)
         b["annahmen"] = sorted(set(b.get("annahmen", [])) | set(annahmen))
         speichere_json(datei, b)
-        (projekt / "briefing.md").write_text(als_markdown(b), encoding="utf-8")
+        datei.parent.mkdir(parents=True, exist_ok=True)
+        struktur_pfad(projekt, "briefing_md").write_text(als_markdown(b), encoding="utf-8")
         probleme = pruefen(b)
         print(f"Gespeichert: {datei} (+ briefing.md)")
         for x in annahmen:
@@ -238,7 +243,7 @@ def main() -> None:
             print("OFFEN:  ", x)
         return
     if a.befehl == "abhaken":
-        pfad = projekt / "ablauf.md"
+        pfad = struktur_pfad(projekt, "ablauf")
         if not pfad.exists():
             fehler("Noch kein ablauf.md – zuerst 'briefing.py ablauf'.")
         zeilen = pfad.read_text(encoding="utf-8").splitlines()
@@ -256,7 +261,7 @@ def main() -> None:
     schritte = ablauf(b, projekt)
     # Erledigte Schritte aus einem früheren Ablaufplan übernehmen (beim Fortsetzen/Ändern des Briefings)
     erledigt = set()
-    alt = projekt / "ablauf.md"
+    alt = struktur_pfad(projekt, "ablauf")
     if alt.exists():
         for zeile in alt.read_text(encoding="utf-8").splitlines():
             teile = [t.strip() for t in zeile.strip().strip("|").split("|")]
@@ -264,7 +269,8 @@ def main() -> None:
                 erledigt.add(teile[1])
     z = [f"# Ablauf: {b.get('projekt')}", "", "| # | Schritt | Skill | Hinweis | Erledigt |", "|---|---|---|---|---|"]
     z += [f"| {i} | {s} | {k} | {h} | {'☑' if s in erledigt else '☐'} |" for i, (s, k, h) in enumerate(schritte, 1)]
-    (projekt / "ablauf.md").write_text("\n".join(z) + "\n", encoding="utf-8")
+    alt.parent.mkdir(parents=True, exist_ok=True)
+    alt.write_text("\n".join(z) + "\n", encoding="utf-8")
     print("\n".join(z))
 
 

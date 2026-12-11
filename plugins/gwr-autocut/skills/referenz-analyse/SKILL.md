@@ -2,7 +2,7 @@
 name: referenz-analyse
 description: "This skill should be used when the user shares an example video to imitate: \"so soll es aussehen\", \"hier ist ein Referenzvideo\", \"schneide im Stil von\", \"analysiere dieses Video\", \"wie ist das geschnitten?\", or pastes a YouTube/Instagram/Vimeo link as reference in the GWR-Videoschnitt workflow.\n"
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # Referenz-Analyse
@@ -14,7 +14,7 @@ Macht aus „so ungefähr wie das hier“ messbare Vorgaben für Schnitt, Look, 
 python3 ${CLAUDE_PLUGIN_ROOT}/scripts/referenz.py "<projekt>" "<url oder datei>" --name referenz01
 ```
 - Links werden mit yt-dlp geladen (Setup: `pip install yt-dlp`). Referenzvideos dienen nur der Analyse und werden nicht in den Film geschnitten.
-- Ergebnis: `analyse/referenz__referenz01/referenz_bericht.md`, Kontaktbögen, `palette.png`.
+- Ergebnis: `00 Material/00 Claude-Files/analyse/referenz__referenz01/referenz_bericht.md`, Kontaktbögen, `palette.png`.
 
 ## 2. Visuell auswerten
 Kontaktbögen und Bericht lesen und ergänzen, was Zahlen nicht zeigen:
@@ -25,7 +25,7 @@ Kontaktbögen und Bericht lesen und ergänzen, was Zahlen nicht zeigen:
 - Für Details einzelne Frames nachziehen (`ffmpeg -ss <s> -i <video> -frames:v 1 …`).
 
 ## 3. In Vorgaben übersetzen
-Abschnitt „Referenz“ in `briefing.md` schreiben, konkret und umsetzbar:
+Abschnitt „Referenz“ in `00 Material/00 Claude-Files/briefing.md` schreiben, konkret und umsetzbar:
 - Schnitt: Ø Einstellungslänge X s (Bereich), Tempo-Verlauf, Schnitte/Minute → gilt für `video-schnitt`
 - Look: nächstliegender Look bzw. eigener Look mit Parametern → `farb-looks`
 - Grafik/Untertitel: Vorlage + Stilwerte (Akzentfarbe aus der Palette) → `motion-graphics`, `untertitel`

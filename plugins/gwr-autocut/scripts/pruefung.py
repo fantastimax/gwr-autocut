@@ -23,6 +23,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _ordner import pfad as struktur_pfad, vorschau_datei  # noqa: E402
 from _gemeinsam import brauche, ffprobe, lade_json, zeitcode  # noqa: E402
 from schnittplan import Plan  # noqa: E402
 
@@ -53,7 +54,7 @@ def plan_pruefen(plan: Plan, b: Befunde, final: bool) -> None:
         if e.get("platzhalter"):
             b.add("FEHLER" if final else "HINWEIS", "Inhalt", f"{e['id']} ist noch Platzhalter: {e['platzhalter']}")
         q = e.get("quelle") or ""
-        if final and "/keyframes/" in q:
+        if final and ("/keyframes/" in q or "/03 KI-Bilder/" in q):
             b.add("FEHLER", "Inhalt", f"{e['id']} ist noch ein Animatic-Standbild ({Path(q).name})")
     # Jump Cuts: gleicher Clip, kleine Lücke, keine Überlagerung über dem Schnitt
     for a, c in zip(plan.haupt, plan.haupt[1:]):
@@ -71,8 +72,8 @@ def plan_pruefen(plan: Plan, b: Befunde, final: bool) -> None:
                 b.add("WARNUNG", "Schnitt", f"Jump Cut bei {zeitcode(t)} ({a['id']}→{c['id']}, {luecke:.1f} s ausgelassen) – "
                                             "mit B-Roll überdecken oder Punch-in (Zoom) setzen, falls nicht als Stilmittel gewollt")
     # Länge
-    if (plan.projekt / "briefing.json").exists():
-        ziel = lade_json(plan.projekt / "briefing.json").get("laenge_s")
+    if struktur_pfad(plan.projekt, "briefing_json").exists():
+        ziel = lade_json(struktur_pfad(plan.projekt, "briefing_json")).get("laenge_s")
         if ziel and abs(plan.gesamt - float(ziel)) > 0.15 * float(ziel):
             b.add("WARNUNG", "Länge", f"Länge {zeitcode(plan.gesamt)} weicht mehr als 15 % vom Briefing ({ziel} s) ab")
     # Musik ohne Ducking unter Sprache
@@ -228,16 +229,16 @@ def main() -> None:
     plan = Plan(a.plan, a.projekt)
     b = Befunde()
     plan_pruefen(plan, b, a.final)
-    video = a.video or plan.projekt / "vorschau" / f"{plan.pfad.stem}.mp4"
+    video = a.video or vorschau_datei(plan.projekt, plan.pfad.stem)
     boegen = []
-    ziel = plan.projekt / "analyse" / f"pruefung_{plan.pfad.stem}"
-    ziel.parent.mkdir(exist_ok=True)
+    ziel = struktur_pfad(plan.projekt, "analyse") / f"pruefung_{plan.pfad.stem}"
+    ziel.parent.mkdir(parents=True, exist_ok=True)
     if video.exists():
         video_pruefen(plan, video, b, a.ziel_lufs)
         boegen = schnitt_kontaktbogen(plan, video, ziel)
     else:
         b.add("HINWEIS", "Video", f"Keine Vorschau gefunden ({video.name}) – Videoprüfung übersprungen")
-    srt = a.untertitel or plan.projekt / "export" / f"{plan.pfad.stem}_untertitel.srt"
+    srt = a.untertitel or struktur_pfad(plan.projekt, "untertitel") / f"{plan.pfad.stem}_untertitel.srt"
     if srt.exists():
         untertitel_pruefen(srt, b)
     reihenfolge = {"FEHLER": 0, "WARNUNG": 1, "HINWEIS": 2, "OK": 3}

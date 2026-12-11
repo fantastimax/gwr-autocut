@@ -2,12 +2,12 @@
 name: ki-video
 description: "This skill should be used when video content should be AI-generated: \"erstelle ein komplett KI-generiertes Video nach Script\", \"generier mir diese Szene\", \"KI-Szene einsetzen\", \"mach daraus ein KI-Video\", \"Voiceover generieren\", \"Animatic\", or when the briefing sets material to \"ki\" or \"mix\" in the GWR-Videoschnitt workflow. Uses the Higgsfield connector for images, video and audio.\n"
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # KI-Video (komplett generiert oder Mix)
 
-Alles läuft über die **Shotlist** (`generiert/shotlist.json`, Format: `${CLAUDE_PLUGIN_ROOT}/references/shotlist-format.md`). Werkzeug: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/ki_shotlist.py …`. Generierung kostet Credits: **vor jedem Generierungslauf Kosten schätzen, Summe nennen, Freigabe holen.** Nur im Rahmen von `ki.budget_credits` aus dem Briefing arbeiten.
+Alles läuft über die **Shotlist** (`00 Material/00 Claude-Files/ki/shotlist.json`, Format: `${CLAUDE_PLUGIN_ROOT}/references/shotlist-format.md`). Werkzeug: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/ki_shotlist.py …`. Generierung kostet Credits: **vor jedem Generierungslauf Kosten schätzen, Summe nennen, Freigabe holen.** Nur im Rahmen von `ki.budget_credits` aus dem Briefing arbeiten.
 
 ## 0. Werkzeuge
 Prüfen, ob Higgsfield-Werkzeuge verfügbar sind (Guthaben, Modellübersicht, Kostenschätzung, Bild-/Video-/Audio-Generierung). Modellnamen und Parameter aus der Modellübersicht nehmen, nicht raten. Fehlen die Werkzeuge: Nutzer bitten, den Higgsfield-Connector zu verbinden; bis dahin Shotlist, Script und Animatic mit Platzhaltern vorbereiten.
@@ -31,13 +31,13 @@ Dann in der JSON ausfüllen: `stil_bibel` (aus Kundenprofil/Referenz ableiten), 
 ## 3. Elemente (Konsistenz)
 Für jede wiederkehrende Figur/jedes Produkt ein Referenzbild erzeugen (oder Nutzerfoto übernehmen; reale Personen nur mit deren Einverständnis) und – falls das Werkzeug es anbietet – als wiederverwendbares Element/Charakter anlegen (`higgsfield_id` notieren). Speichern:
 ```
-ki_shotlist.py laden generiert/shotlist.json --art element --id baecker --url <URL> --prompt "…" --kosten 2
+ki_shotlist.py laden "00 Material/00 Claude-Files/ki/shotlist.json" --art element --id baecker --url <URL> --prompt "…" --kosten 2
 ```
 
 ## 4. Voiceover zuerst (wenn `voiceover: generieren`)
 VO aus den `vo`-Texten aller Shots zusammensetzen, Stimme abstimmen, generieren, mit `--art vo` laden. Dann transkribieren, damit die Shot-Dauern aus dem echten Sprechtempo kommen:
 ```
-analyse.py "<projekt>" --nur generiert/vo/vo_v1.mp3
+analyse.py "<projekt>" --nur "00 Material/04 KI-Audio/voiceover/vo_v1.mp3"
 ```
 
 ## 5. Keyframes → Freigabe → Animatic
@@ -49,11 +49,11 @@ analyse.py "<projekt>" --nur generiert/vo/vo_v1.mp3
 ## 6. Videos
 - Nur aus **freigegebenen** Keyframes (Bild-zu-Video), Kamerabewegung aus `kamera`. Dauer ≥ Shot-Dauer aus dem Animatic.
 - Kosten schätzen → Freigabe → gesammelt generieren, auf Fertigstellung warten → `laden --art video …`.
-- Prüfen: `kontaktbogen --art video`, bei Bedarf `analyse.py --nur generiert/clips/shotNN_vK.mp4 --ohne-transkript` und Kontaktbogen ansehen. Fehlerhafte Clips verwerfen und mit angepasstem Prompt neu erzeugen (Mehrkosten vorher nennen).
+- Prüfen: `kontaktbogen --art video`, bei Bedarf `analyse.py --nur "00 Material/02 KI-Videos/shotNN_vK.mp4" --ohne-transkript` und Kontaktbogen ansehen. Fehlerhafte Clips verwerfen und mit angepasstem Prompt neu erzeugen (Mehrkosten vorher nennen).
 
 ## 7. Musik & Übergabe
-- Musik: vorhandenen Track in `musik/` oder generieren (`--art musik`); `musik-schnitt` für Beats.
-- `ki_shotlist.py zu-schnittplan generiert/shotlist.json` → Schnittplan mit VO pro Shot, Musik mit Ducking, Markern für Texte. Weiter mit `video-schnitt` (Feinschnitt, Grafiken, Sounddesign, Untertitel – VO wird automatisch untertitelt).
+- Musik: vorhandenen Track in `00 Material/05 Musik/` oder generieren (`--art musik`); `musik-schnitt` für Beats.
+- `ki_shotlist.py zu-schnittplan "00 Material/00 Claude-Files/ki/shotlist.json"` → Schnittplan mit VO pro Shot, Musik mit Ducking, Markern für Texte. Weiter mit `video-schnitt` (Feinschnitt, Grafiken, Sounddesign, Untertitel – VO wird automatisch untertitelt).
 - `ki_shotlist.py kosten` am Ende im Projekt-Feedback-Log notieren.
 
 ## Grenzen offen ansprechen

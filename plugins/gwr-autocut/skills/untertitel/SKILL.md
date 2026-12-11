@@ -2,7 +2,7 @@
 name: untertitel
 description: "This skill should be used when subtitles or captions are needed: \"Untertitel\", \"Captions\", \"Untertitel einbrennen\", \"SRT für YouTube\", \"Wort-für-Wort-Untertitel wie bei Reels\", \"Text mitlaufen lassen\", or when the briefing asks for subtitles in the GWR-Videoschnitt workflow.\n"
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # Untertitel
@@ -11,7 +11,7 @@ metadata:
 
 ## 1. Text korrekt machen (wichtigster Schritt)
 - Transkripte der verwendeten Clips auf falsch erkannte Namen, Marken, Fachbegriffe prüfen (Whisper schreibt z. B. „Cloud“ statt „Claude“).
-- Kundenweite Schreibweisen (Produkte, Personen) ins Kundenprofil (`korrekturen.json` dort), projektspezifische in `<projekt>/korrekturen.json`: `{"Gutwilran": "Goodwillrun", "Schmidz": "Schmitz"}` (auch mehrere Wörter möglich). Schreibweisen von Personennamen im Zweifel beim Nutzer bestätigen.
+- Kundenweite Schreibweisen (Produkte, Personen) ins Kundenprofil (`<profil>/korrekturen.json`), projektspezifische in `00 Material/00 Claude-Files/korrekturen.json`: `{"Gutwilran": "Goodwillrun", "Schmidz": "Schmitz"}` (auch mehrere Wörter möglich). Schreibweisen von Personennamen im Zweifel beim Nutzer bestätigen.
 
 ## 2. Stil wählen
 | Einsatz | Befehl |
@@ -24,9 +24,9 @@ Steht `"kunde"` im Schnittplan, kommen Stil, Schrift (inkl. Schriftdateien beim 
 
 ## 3. Erzeugen
 ```
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/untertitel.py schnittplan/v004.json --stil social --gross --hervorheben --format srt ass
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/untertitel.py "00 Material/00 Claude-Files/schnittplan/v004.json" --stil social --gross --hervorheben --format srt ass
 ```
-Ergebnis in `export/`: `.srt` (für Premiere), `.ass` (nur für eingebrannte Abnahme-Vorschauen).
+Ergebnis in `00 Material/00 Claude-Files/untertitel/`: `.srt` (für Premiere), `.ass` (nur für eingebrannte Abnahme-Vorschauen).
 Gibt es keinen Schnittplan (Schnitt nur in Premiere gemacht): Transkript der Sequenz mit `transcribe_audio` bzw. Premiere-Transkript, dann `plan_captions` (Standard `netflix_adult`, Hochformat `social_9x16`, `cut_times` aus den Schnittpunkten) → SRT.
 
 ## 4. In Premiere anlegen (Standard)
@@ -37,7 +37,7 @@ Gibt es keinen Schnittplan (Schnitt nur in Premiere gemacht): Transkript der Seq
 
 ## 5. Einbrennen per ffmpeg (nur Abnahme-Vorschau)
 ```
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/untertitel.py schnittplan/v004.json --stil social --gross --hervorheben --brennen export/final.mp4
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/untertitel.py "00 Material/00 Claude-Files/schnittplan/v004.json" --stil social --gross --hervorheben --brennen "02 Export/<name>.mp4"
 ```
 Dann Standbilder an 2–3 Stellen ziehen und prüfen: lesbar, nicht über Gesichtern/Grafiken, keine Überlänge.
 
