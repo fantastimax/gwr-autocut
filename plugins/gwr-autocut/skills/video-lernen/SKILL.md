@@ -6,7 +6,7 @@ description: >
   geändert?", "Projekt ist abgegeben", "merk dir das für nächstes Mal", "werte unsere besten Videos aus",
   or when a Premiere XML of a final edit is provided for a GWR AutoCut project.
 metadata:
-  version: "0.8.1"
+  version: "0.8.2"
 ---
 
 # Aus fertigen Projekten lernen

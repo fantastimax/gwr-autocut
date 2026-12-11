@@ -2,7 +2,7 @@
 name: video-schnitt
 description: "This skill should be used to create a cut: \"mach den ersten Schnitt\", \"Grobschnitt\", \"schneide die Versprecher raus\", \"finde die lustigsten Szenen\", \"bau das Video nach Storyboard\", \"Highlights aus dem Podcast\", or after footage was logged / AI clips were generated in the GWR-Videoschnitt workflow. Produces a versioned cut plan, a timecoded preview MP4 and a Premiere XML sequence.\n"
 metadata:
-  version: "0.8.1"
+  version: "0.8.2"
 ---
 
 # Schnitt erstellen

@@ -2,7 +2,7 @@
 name: video-feedback
 description: "This skill should be used when the user gives feedback on a cut: \"bei 0:42 zu lang\", \"nimm eine andere Szene\", \"Musik leiser\", \"Feedback zum Schnitt\", \"nächste Version\", \"Änderungen einarbeiten\", or pastes client notes with timecodes for a GWR-Videoschnitt project.\n"
 metadata:
-  version: "0.8.1"
+  version: "0.8.2"
 ---
 
 # Feedbackrunde

@@ -2,7 +2,7 @@
 name: video-finalisieren
 description: "This skill should be used when a cut is approved and needs finishing: \"finalisieren\", \"Feinschliff\", \"Farbe und Ton machen\", \"Untertitel drauf\", \"exportieren\", \"fertig machen für Instagram/YouTube\", or after the final feedback round in the GWR-Videoschnitt workflow. Works in Adobe Premiere via MCP.\n"
 metadata:
-  version: "0.8.1"
+  version: "0.8.2"
 ---
 
 # Finalisieren in Premiere

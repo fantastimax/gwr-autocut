@@ -15,7 +15,7 @@ Vorher still ermitteln: `projekt.py basis` (Standard-Projekte-Ordner), `projekt.
    - `neu` → **Zielordner**: Optionen = Standard-Ordner + vorgeschlagener Projektname (z. B. `<basis>/<Kunde>/<Datum>_<Titel>`), Ordner des Materials, „Anderer Ordner“ (frei). Nur Ordner vorschlagen, die es gibt.
    - `fortsetzen` → **Welches Projekt?** die bis zu 3 zuletzt bearbeiteten aus `projekt.py liste` als Optionen (Label: Name, Beschreibung: Kunde · Stand · nächster Schritt), frei: Pfad.
    - `premiere` → **Welche Premiere-Datei?** die neuesten `.prproj` aus `premiere-suchen` (im Material- oder Kundenordner) als Optionen, frei: Pfad. Danach Zielordner für die AutoCut-Arbeitsdaten (Standard: neben der .prproj als `<name>_autocut`).
-3. Liegt Rohmaterial schon woanders (z. B. Server, Kartenkopie): in `00 Material/` kopieren (Standard – Ausgangsmaterial gehört immer in `00 Material`; bei sehr großen Datenmengen vorher Größe nennen) · an seinem Ort lassen nur, wenn der Nutzer das ausdrücklich will.
+3. Liegt Rohmaterial schon woanders (z. B. Server, Kartenkopie): wird mit `--material` nach `00 Material/` verschoben (Standard – Ausgangsmaterial gehört immer in `00 Material`; Quellordner vorher nennen, bei anderem Laufwerk/Server auch die Größe).
 
 Beim **Fortsetzen** entfällt der restliche Fragebogen: `projekt.py status` zeigen, `00 Material/00 Claude-Files/briefing.md` und `00 Material/00 Claude-Files/ablauf.md` lesen und mit dem nächsten offenen Schritt weitermachen. Nur fragen, wenn sich am Briefing etwas ändern soll.
 

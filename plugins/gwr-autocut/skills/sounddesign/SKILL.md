@@ -2,7 +2,7 @@
 name: sounddesign
 description: "This skill should be used when sound effects should be added: \"Sounddesign\", \"Soundeffekte\", \"Whoosh bei den Übergängen\", \"Pop wenn der Text kommt\", \"SFX\", \"mehr Dynamik im Ton\", or when finishing social videos and image films in the GWR-Videoschnitt workflow.\n"
 metadata:
-  version: "0.8.1"
+  version: "0.8.2"
 ---
 
 # Sounddesign

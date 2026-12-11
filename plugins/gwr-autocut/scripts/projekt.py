@@ -12,7 +12,7 @@
   python projekt.py anlegen <zielordner> ["Name"] [--premiere DATEI.prproj] [--material ORDNER]
         Neues Projekt mit der festen Struktur (00 Material · 01 Projekt · 02 Export · 03 Final) anlegen.
         --premiere: bestehende Premiere-Datei (wird beim Ordnen nach 01 Projekt gebracht),
-        --material: Ausgangsmaterial von außerhalb wird nach 00 Material KOPIERT (Original bleibt unberührt).
+        --material: Ausgangsmaterial von außerhalb wird nach 00 Material VERSCHOBEN (mit Protokoll, rückgängig machbar).
   python projekt.py ordnen <projektordner> [--ausfuehren] [--ohne-umbenennen]
         Bringt einen vorgefundenen Ordner in die feste Struktur. Ohne --ausfuehren nur der Plan (nichts passiert).
   python projekt.py rueckgaengig <protokoll.json>
@@ -200,13 +200,23 @@ def befehl_anlegen(ziel: Path, name: str | None, premiere: Path | None, material
         if ziel.resolve() in material.parents or material == ziel.resolve():
             pass   # liegt im Projektordner – wird unten nach 00 Material verschoben
         else:
-            import shutil
-            kopie = ziel_mat / material.name
-            if kopie.exists():
-                print(f"Schon vorhanden, nicht kopiert: {kopie}")
-            else:
-                print(f"Kopiere Ausgangsmaterial nach {kopie} …")
-                shutil.copytree(material, kopie)
+            # Ausgangsmaterial von außerhalb wird VERSCHOBEN (nicht kopiert) – mit Protokoll zum Rückgängigmachen
+            from _ordnen import _verschieben
+            ziel_ort = ziel_mat / material.name
+            log: list = []
+            konflikte: list[str] = []
+            print(f"Verschiebe Ausgangsmaterial nach {ziel_ort} …")
+            _verschieben(material, ziel_ort, log, konflikte)
+            for k in konflikte:
+                print("Konflikt:", k)
+            if log:
+                protokoll = struktur_pfad(ziel, "claude") / "ordnen" / f"material_{time.strftime('%Y%m%d_%H%M%S')}.json"
+                protokoll.parent.mkdir(parents=True, exist_ok=True)
+                protokoll.write_text(json.dumps({"projekt": str(ziel.resolve()), "zeit": time.strftime("%Y-%m-%d %H:%M:%S"),
+                                                 "schritte": log, "konflikte": konflikte}, ensure_ascii=False, indent=2),
+                                     encoding="utf-8")
+                print(f"Verschoben ({sum(1 for x in log if x['art'] == 'verschoben')} Einträge). "
+                      f"Rückgängig: projekt.py rueckgaengig \"{protokoll}\"")
             b["material_quelle"] = str(material)
         b["material_ordner"] = str(ziel_mat)
     speichere_json(datei, b)

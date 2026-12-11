@@ -51,7 +51,7 @@ python3 ${CLAUDE_PLUGIN_ROOT}/scripts/projekt.py version "<projektordner>" [--ar
 ```
 Bestehende Projekte finden: `projekt.py liste`; Stand eines Projekts: `projekt.py status <ordner>` (zeigt auch, ob die Struktur stimmt). Fortschritt steht in `ablauf.md` (abhaken mit `briefing.py abhaken <projekt> <nr>`).
 
-`--material` kopiert Ausgangsmaterial von außerhalb nach `00 Material` (das Original bleibt unberührt). Bei großen Datenmengen vorher Größe nennen und fragen.
+`--material` **verschiebt** Ausgangsmaterial von außerhalb nach `00 Material` (Protokoll in `00 Claude-Files/ordnen/material_….json`, rückgängig mit `projekt.py rueckgaengig`). Vorher Quellordner nennen; bei anderem Laufwerk/Server auch die Größe.
 
 ## Vorgefundene Ordner ordnen
 

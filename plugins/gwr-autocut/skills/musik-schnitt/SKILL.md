@@ -2,7 +2,7 @@
 name: musik-schnitt
 description: "This skill should be used when music drives or accompanies the edit: \"schneide auf den Beat\", \"Musik drunterlegen\", \"Musik unter der Sprache leiser\", \"Ducking\", \"Schnitte im Takt\", \"Montage auf Musik\", or when a cut plan contains a music track in the GWR-Videoschnitt workflow.\n"
 metadata:
-  version: "0.8.1"
+  version: "0.8.2"
 ---
 
 # Musik-Schnitt
