@@ -6,9 +6,10 @@
     02 Export/    gerenderte Videos
     03 Final/     ausschließlich die finale(n) Datei(en)
 
-Aufruf:  python neues_projekt.py <zielordner> ["Projektname"]
-Bestehende Dateien werden nie überschrieben. Liegt im Ordner schon etwas, das nicht in die Struktur
-passt: 'projekt.py ordnen <zielordner>' zeigt, wohin es gehört.
+Aufruf:  python neues_projekt.py <zielordner> ["Projektname"] [--nicht-ordnen]
+Liegt im Ordner schon etwas (Ausgangsmaterial, Projektdateien …), wird es sofort in die Struktur
+verschoben – Material nach 00 Material, .prproj/.aep nach 01 Projekt (mit Protokoll, rückgängig machbar).
+Bestehende Dateien werden nie überschrieben oder gelöscht.
 """
 from __future__ import annotations
 
@@ -72,7 +73,8 @@ def main() -> None:
         print(__doc__)
         sys.exit(1)
     ziel = Path(sys.argv[1]).expanduser().resolve()
-    name = sys.argv[2] if len(sys.argv) > 2 else ziel.name
+    argumente = [a for a in sys.argv[1:] if not a.startswith("--")]
+    name = argumente[1] if len(argumente) > 1 else ziel.name
     ziel.mkdir(parents=True, exist_ok=True)
     for o in IMMER:
         p = ziel / ORDNER[o]
@@ -85,11 +87,14 @@ def main() -> None:
         p = pfad(ziel, datei)
         if not p.exists():
             p.write_text(inhalt.format(name=name, datum=date.today().isoformat()), encoding="utf-8")
+    print(f"Projekt angelegt: {ziel}")
     fremd = [k.name for k in ziel.iterdir() if not k.name.startswith(".")
              and k.name not in {Path(ORDNER[h]).name for h in ("material", "projekt", "export", "final")}]
-    print(f"Projekt angelegt: {ziel}")
-    if fremd:
-        print(f"Außerhalb der Struktur liegt noch: {', '.join(sorted(fremd))} → 'projekt.py ordnen \"{ziel}\"'")
+    if fremd and "--nicht-ordnen" not in sys.argv:
+        # Vorhandenes Material gehört nach 00 Material – nicht auf der Hauptebene liegen lassen
+        from _ordnen import befehl_ordnen
+        print("\nVorhandene Dateien werden in die Struktur verschoben:")
+        befehl_ordnen(ziel, ausfuehren=True, umbenennen=True, als_json=False)
 
 
 if __name__ == "__main__":

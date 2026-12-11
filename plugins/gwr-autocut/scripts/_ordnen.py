@@ -265,7 +265,11 @@ def _verschieben(quelle: Path, ziel: Path, log: list, konflikte: list) -> None:
         konflikte.append(f"{quelle} → {ziel} (Ziel existiert schon – liegen gelassen)")
         return
     ziel.parent.mkdir(parents=True, exist_ok=True)
-    shutil.move(str(quelle), str(ziel))
+    try:
+        shutil.move(str(quelle), str(ziel))
+    except OSError as e:
+        konflikte.append(f"{quelle} → {ziel} (nicht verschiebbar, evtl. in Premiere/AE geöffnet: {e.strerror})")
+        return
     log.append({"art": "verschoben", "von": str(quelle), "nach": str(ziel)})
 
 
@@ -336,9 +340,10 @@ def befehl_ordnen(projekt: Path, ausfuehren: bool, umbenennen: bool, als_json: b
     for h in pl.hinweise:
         print("Hinweis:", h)
     if bezuege:
-        print(f"\nACHTUNG: Premiere-Projekte enthalten {bezuege} Verweis(e) auf Pfade, die verschoben werden. "
-              "Premiere vorher schließen; danach meldet Premiere die Medien als offline → "
-              "'Medien verknüpfen' auf den Ordner '00 Material' (einmal suchen lassen reicht meist).")
+        print(f"\nACHTUNG: Premiere-Projekte enthalten {bezuege} Verweis(e) auf verschobene Pfade. "
+              "Beim nächsten Öffnen meldet Premiere diese Medien als offline → 'Medien verknüpfen' auf den "
+              "Ordner '00 Material' (einmal suchen lassen reicht meist). Ist das Projekt gerade in Premiere "
+              "offen: erst schließen, sonst können geöffnete Dateien nicht verschoben werden.")
     if not ausfuehren:
         print("\nNur Plan – es wurde nichts verändert. Ausführen mit --ausfuehren.")
         return

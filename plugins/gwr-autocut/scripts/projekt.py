@@ -33,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _gemeinsam import fehler, lade_json, speichere_json  # noqa: E402
 from _ordner import naechste_version, stamm_name, versionen  # noqa: E402
 from _ordner import ist_projekt as struktur_ist_projekt, pfad as struktur_pfad  # noqa: E402
-from _ordnen import befehl_ordnen, befehl_rueckgaengig  # noqa: E402
+from _ordnen import Planer, befehl_ordnen, befehl_rueckgaengig  # noqa: E402
 from _kunden import KONFIG  # noqa: E402
 
 HIER = Path(__file__).resolve().parent
@@ -159,7 +159,6 @@ def befehl_status(p: Path) -> None:
     if not ist_projekt(p):
         fehler(f"Kein AutoCut-Projekt: {p}")
     d = stand(p)
-    from _ordnen import Planer
     pl = Planer(p, True)
     pl.planen()
     if d["struktur"] == "ok" and pl.zuege:
@@ -186,7 +185,8 @@ def befehl_anlegen(ziel: Path, name: str | None, premiere: Path | None, material
         fehler(f"Premiere-Datei nicht gefunden: {premiere}")
     if material and not material.exists():
         fehler(f"Material-Ordner nicht gefunden: {material}")
-    subprocess.run([sys.executable, str(HIER / "neues_projekt.py"), str(ziel), name or ziel.name], check=True)
+    subprocess.run([sys.executable, str(HIER / "neues_projekt.py"), str(ziel), name or ziel.name, "--nicht-ordnen"],
+                   check=True)
     datei = struktur_pfad(ziel, "briefing_json")
     b = lade_json(datei) if datei.exists() else {}
     b["projekt"] = b.get("projekt") or name or ziel.name
@@ -198,7 +198,7 @@ def befehl_anlegen(ziel: Path, name: str | None, premiere: Path | None, material
         material = material.resolve()
         ziel_mat = struktur_pfad(ziel, "material")
         if ziel.resolve() in material.parents or material == ziel.resolve():
-            print("Material liegt im Projektordner – wird mit 'projekt.py ordnen' nach 00 Material gebracht.")
+            pass   # liegt im Projektordner – wird unten nach 00 Material verschoben
         else:
             import shutil
             kopie = ziel_mat / material.name
@@ -213,8 +213,15 @@ def befehl_anlegen(ziel: Path, name: str | None, premiere: Path | None, material
     print(f"Projektdaten gespeichert: {datei}")
     if premiere:
         print(f"Arbeitet in bestehende Premiere-Datei: {premiere}")
-    if premiere and struktur_pfad(ziel, "projekt") not in premiere.resolve().parents:
-        print("Hinweis: Die Premiere-Datei liegt nicht in 01 Projekt – 'projekt.py ordnen' bringt sie dorthin.")
+    # Alles, was schon im Ordner liegt, sofort einordnen: Material → 00 Material, Projektdateien → 01 Projekt
+    pl = Planer(ziel.resolve(), True)
+    pl.planen()
+    if pl.zuege:
+        print("\nVorhandene Dateien werden in die Struktur verschoben:")
+        befehl_ordnen(ziel.resolve(), True, True, False)
+        b = lade_json(datei) if datei.exists() else b
+        if b.get("premiere_projekt"):
+            print(f"Premiere-Datei jetzt: {b['premiere_projekt']}")
 
 
 def main() -> None:

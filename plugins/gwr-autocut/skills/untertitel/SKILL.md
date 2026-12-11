@@ -2,7 +2,7 @@
 name: untertitel
 description: "This skill should be used when subtitles or captions are needed: \"Untertitel\", \"Captions\", \"Untertitel einbrennen\", \"SRT für YouTube\", \"Wort-für-Wort-Untertitel wie bei Reels\", \"Text mitlaufen lassen\", or when the briefing asks for subtitles in the GWR-Videoschnitt workflow.\n"
 metadata:
-  version: "0.8.0"
+  version: "0.8.1"
 ---
 
 # Untertitel

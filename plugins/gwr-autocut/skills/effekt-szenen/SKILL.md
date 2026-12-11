@@ -2,7 +2,7 @@
 name: effekt-szenen
 description: "This skill should be used whenever a scene needs effects work in After Effects: \"in After Effects\", \"in AE bauen\", \"Dynamic Link\", \"Compositing\", \"Tracking\", \"Logo aufs Trikot/Produkt\", \"Keying/Greenscreen\", \"Retusche\", \"Screen ersetzen\", \"Partikel\", \"3D-Titel\", \"Effekt-Szene\", \"animierte Grafik in AE\", or when a cut plan segment carries an `ae` entry in the GWR-Videoschnitt workflow. Premiere stays the cutting master; effect scenes come back as Dynamic Links.\n"
 metadata:
-  version: "0.8.0"
+  version: "0.8.1"
 ---
 
 # Effekt-Szenen in After Effects (Dynamic Link)

@@ -2,7 +2,7 @@
 name: motion-graphics
 description: "This skill should be used when animated graphics are needed: \"Bauchbinde\", \"animierter Titel\", \"Kennzahl einblenden\", \"Endcard\", \"Motion Graphics\", \"Text-Animation\", \"Callout/Stichwort einblenden\", \"Grafik wie im Referenzvideo\", or when the cut plan has markers for lower thirds or titles.\n"
 metadata:
-  version: "0.8.0"
+  version: "0.8.1"
 ---
 
 # Motion Graphics

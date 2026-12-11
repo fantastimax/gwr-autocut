@@ -2,7 +2,7 @@
 
 Videoschnitt-Agent für Goodwillrun. Claude führt durch Briefing, sichtet Rohmaterial, schneidet einen ersten Schnitt, erzeugt bei Bedarf KI-Szenen oder komplette KI-Videos, arbeitet Feedback in Runden ein und finalisiert in Adobe Premiere.
 
-**Version 0.8.0** – neu: feste Ordnerstruktur für jedes Projekt (`00 Material` · `01 Projekt` · `02 Export` · `03 Final`); `projekt.py ordnen` bringt vorgefundene Ordner in diese Form, Projektdateien werden mit `_01`, `_02` … versioniert (`references/projektstruktur.md`).
+**Version 0.8.1** – Originalmaterial wird beim Anlegen automatisch nach `00 Material` verschoben. 0.8.0: feste Ordnerstruktur für jedes Projekt (`00 Material` · `01 Projekt` · `02 Export` · `03 Final`); `projekt.py ordnen` bringt vorgefundene Ordner in diese Form, Projektdateien werden mit `_01`, `_02` … versioniert (`references/projektstruktur.md`).
 
 0.7.0: After-Effects-Anbindung. Premiere ist der Schnitt-Master (alle Schnitte, Ton, Farbe, Untertitel, Export); effektbasierte Szenen und animierte Grafiken baut After Effects, sie kommen per Dynamic Link in die Sequenz (`references/premiere-after-effects.md`).
 

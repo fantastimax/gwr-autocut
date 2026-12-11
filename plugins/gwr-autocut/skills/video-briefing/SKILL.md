@@ -2,7 +2,7 @@
 name: video-briefing
 description: "This skill should be used when the user starts a new video: \"neues Video\", \"schneide mir ein Video\", \"Imagefilm schneiden\", \"Vlog schneiden\", \"Podcast-Highlights\", \"Reel machen\", \"KI-Video nach Script\", \"hier ist das Storyboard\", \"Briefing für ein Video\". It is the entry point of the GWR-Videoschnitt workflow: it runs the start questionnaire and derives the production plan.\n"
 metadata:
-  version: "0.8.0"
+  version: "0.8.1"
 ---
 
 # Video-Briefing & Fragebogen
@@ -12,9 +12,9 @@ Workflow: **Fragebogen → Ablaufplan → Sichten/Generieren → erster Schnitt 
 ## 1. Wo und woran? (Runde 0 des Fragebogens – immer zuerst)
 Still vorbereiten: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/projekt.py basis`, `projekt.py liste --json`, ggf. `projekt.py premiere-suchen "<ordner>"`. Dann per Auswahl-Dialog fragen (Details: `${CLAUDE_PLUGIN_ROOT}/references/fragebogen.md`, Runde 0):
 - **Neues Projekt** → Zielordner wählen lassen (Standard-Ordner mit vorgeschlagenem Namen, Material-Ordner oder frei) → `projekt.py anlegen "<ziel>" "<Name>" [--material "<ordner>"]`
-- **Ordnerstruktur zuerst (immer):** Jedes Projekt hat `00 Material` · `01 Projekt` · `02 Export` · `03 Final` (Details: `${CLAUDE_PLUGIN_ROOT}/references/projektstruktur.md`). Bei jedem vorgefundenen Ordner, der nicht so aussieht (oder `status` meldet „Struktur: alt“): `projekt.py ordnen "<ordner>"` (nur Plan) → Plan kurz zeigen, Freigabe holen, offene Premiere/AE-Projekte schließen lassen → `projekt.py ordnen "<ordner>" --ausfuehren`. Ausgangsmaterial landet dabei immer in `00 Material`.
+- **Ordnerstruktur zuerst (immer):** Jedes Projekt hat `00 Material` · `01 Projekt` · `02 Export` · `03 Final` (Details: `${CLAUDE_PLUGIN_ROOT}/references/projektstruktur.md`). Originalmaterial bleibt **nie** auf der Hauptebene liegen, es wird nach `00 Material` **verschoben**. `projekt.py anlegen` erledigt das beim Anlegen automatisch (Material → `00 Material`, `.prproj`/`.aep` → `01 Projekt` mit `_0X`). Bei einem bestehenden Ordner, der nicht so aussieht (oder `status` meldet, dass etwas falsch liegt): Premiere/AE-Projekte darin schließen lassen und direkt `projekt.py ordnen "<ordner>" --ausfuehren` laufen lassen. Danach in einem Satz sagen, was wohin gewandert ist und dass es sich rückgängig machen lässt.
 - **Bestehendes Projekt fortsetzen** → aus den zuletzt bearbeiteten wählen → `projekt.py status "<projekt>"`, `00 Material/00 Claude-Files/briefing.md` + `00 Material/00 Claude-Files/ablauf.md` lesen, kurz zusammenfassen, **direkt beim nächsten offenen Schritt weitermachen** (Fragebogen überspringen).
-- **In bestehende Premiere-Datei arbeiten** → `.prproj` wählen → `projekt.py anlegen "<ziel>" "<Name>" --premiere "<datei.prproj>"`, danach `projekt.py ordnen` (bringt die Datei als `<Name>_0X.prproj` nach `01 Projekt`). Neue Schnitte werden dann als weitere Sequenz in genau diese Datei importiert; bestehende Sequenzen und Medien darin nie verändern oder löschen.
+- **In bestehende Premiere-Datei arbeiten** → `.prproj` wählen → `projekt.py anlegen "<ziel>" "<Name>" --premiere "<datei.prproj>"` – die Datei wandert dabei als `<Name>_0X.prproj` nach `01 Projekt` (Pfad im Briefing wird angepasst). Liegt sie außerhalb des Projektordners, bleibt sie, wo sie ist. Neue Schnitte werden dann als weitere Sequenz in genau diese Datei importiert; bestehende Sequenzen und Medien darin nie verändern oder löschen.
 - Rohmaterial woanders: mit `--material` nach `00 Material/` kopieren (Original bleibt unberührt; bei sehr großen Mengen vorher Größe nennen und fragen) – nie verschieben.
 - Gibt es noch keinen Standard-Ordner: einmal fragen und mit `projekt.py basis --setzen "<pfad>"` speichern.
 

@@ -2,7 +2,7 @@
 name: audio-feinschliff
 description: "This skill should be used when the audio of footage needs cleaning or levelling: \"Ton verbessern\", \"Rauschen entfernen\", \"Brummen weg\", \"Stimme klarer\", \"Lautstärke angleichen\", \"Wind/Lüfter im Ton\", \"wie laut ist das Video?\", or as a standard step before the first cut of interviews, vlogs and podcasts.\n"
 metadata:
-  version: "0.8.0"
+  version: "0.8.1"
 ---
 
 # Audio-Feinschliff

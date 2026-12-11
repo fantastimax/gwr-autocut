@@ -2,7 +2,7 @@
 name: video-setup
 description: "This skill should be used when the user wants to \"den Videoschnitt einrichten\", \"Setup prüfen\", \"Premiere verbinden\", \"funktioniert der Video-Agent?\", installs the GWR-Videoschnitt plugin on a new computer, or when another video skill reports a missing tool (ffmpeg, Whisper, Premiere-MCP).\n"
 metadata:
-  version: "0.8.0"
+  version: "0.8.1"
 ---
 
 # Setup & Verbindungscheck

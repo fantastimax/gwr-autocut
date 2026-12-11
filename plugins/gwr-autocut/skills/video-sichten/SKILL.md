@@ -2,7 +2,7 @@
 name: video-sichten
 description: "This skill should be used when raw footage needs to be reviewed and logged: \"Material sichten\", \"schau dir das Rohmaterial an\", \"was ist im Footage\", \"transkribiere die Clips\", \"finde passende Szenen\", or as the step after the video briefing in footage or mixed mode.\n"
 metadata:
-  version: "0.8.0"
+  version: "0.8.1"
 ---
 
 # Material sichten & loggen
