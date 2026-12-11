@@ -22,6 +22,7 @@ projektname/
 ├── referenz/            Referenzvideos (nur zur Analyse)
 ├── sfx/                 Soundeffekte (falls keine Agentur-Bibliothek)
 ├── looks/               projekteigene Looks (.cube)
+├── ae/                  After-Effects-Projekt (<kürzel>_effekte.aep) für Effekt-Szenen und Grafiken (Dynamic Link)
 ├── korrekturen.json     Schreibweisen für Untertitel (falsch erkannt → richtig)
 ├── analyse/             automatisch: ein Ordner pro Clip, uebersicht.md, logbuch.md
 ├── schnittplan/         v001.json, v001.md, v002.json …

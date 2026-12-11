@@ -2,7 +2,9 @@
 
 Videoschnitt-Agent für Goodwillrun. Claude führt durch Briefing, sichtet Rohmaterial, schneidet einen ersten Schnitt, erzeugt bei Bedarf KI-Szenen oder komplette KI-Videos, arbeitet Feedback in Runden ein und finalisiert in Adobe Premiere.
 
-**Version 0.6.0.** Alle Skripte sind mit Testmaterial geprüft. Noch auf einem echten Rechner zu testen: Transkription mit Whisper, XML-Import in Premiere (inkl. Ducking-Keyframes), Premiere-MCP, Higgsfield-Generierung, Gesichtserkennung beim Reframing.
+**Version 0.7.0** – neu: After-Effects-Anbindung. Premiere ist der Schnitt-Master (alle Schnitte, Ton, Farbe, Untertitel, Export); effektbasierte Szenen und animierte Grafiken baut After Effects, sie kommen per Dynamic Link in die Sequenz (`references/premiere-after-effects.md`).
+
+**Stand 0.6.0:** Alle Skripte sind mit Testmaterial geprüft. Noch auf einem echten Rechner zu testen: Transkription mit Whisper, XML-Import in Premiere (inkl. Ducking-Keyframes), Premiere-MCP, Higgsfield-Generierung, Gesichtserkennung beim Reframing.
 
 ## So arbeitet man damit
 Einfach in Claude schreiben, z. B.:
@@ -26,13 +28,14 @@ Ablauf: **Wo & woran (neues Projekt / fortsetzen / bestehende Premiere-Datei) �
 | video-feedback | Feedback mit Timecode einarbeiten, neue Version, Protokoll |
 | audio-feinschliff | Rauschen, Brummen, Stimme, Lautheit (EBU R128) – vor dem Schnitt |
 | musik-schnitt | Beat-Erkennung, Schnitte auf den Takt, automatisches Ducking |
-| motion-graphics | Bauchbinden, Titel, Kennzahlen, Endcards, Stichworte als Videos mit Transparenz |
+| effekt-szenen | Effekt-Szenen und Grafiken in After Effects bauen und per Dynamic Link in Premiere holen |
+| motion-graphics | Bauchbinden, Titel, Kennzahlen, Endcards, Stichworte: Abstimmung per Vorlage, final als AE-Komp (Dynamic Link) |
 | sounddesign | SFX-Bibliothek indexieren, Sounds an Schnitte und Grafiken setzen |
 | farb-looks | Material vermessen, Looks vergleichen, Clips angleichen, eigene LUTs |
-| untertitel | SRT/VTT/ASS aus dem Schnitt, Social-Stil mit Wort-Hervorhebung, Einbrennen |
+| untertitel | Untertitel aus dem Schnitt, angelegt in Premiere (Untertitelspur, Social-Stil per AE-MOGRT); Einbrennen nur für Vorschauen |
 | reframing | 16:9 → 9:16 / 4:5 / 1:1 mit Gesichts- und Bewegungsverfolgung |
 | referenz-analyse | Beispielvideo vermessen: Schnittrhythmus, Look, Palette, Lautheit, Sprechtempo |
-| video-finalisieren | Lumetri, Pegel, Grafik, Untertitel, Abgabeprüfung, Export in Premiere |
+| video-finalisieren | Lumetri, Pegel, AE-Dynamic-Links, Untertitel, Abgabeprüfung, Export in Premiere |
 | video-lernen | KI-Schnitt mit finaler Fassung vergleichen, Regeln agenturweit oder pro Kunde lernen, Trends über Projekte |
 
 ## Prüf-Agent
@@ -48,6 +51,7 @@ In Claude sagen: **„Richte den Videoschnitt ein“** – der Setup-Skill prüf
 - für Motion Graphics: Playwright + Chromium; fürs Reframing: OpenCV (`opencv-python<5`)
 - optional: librosa (Beats), python-pptx, LibreOffice, poppler (Storyboards), yt-dlp (Referenzvideos)
 - Adobe Premiere Pro + ein Community-Premiere-MCP (siehe `references/premiere-mcp.md`)
+- Adobe After Effects + AE-MCP `@kumoproductions/mcp-aftereffects` (Node 24+) + AE-Panel des Premiere-MCP (`--install-after-effects-cep`), siehe `references/premiere-after-effects.md`
 - für KI-Szenen: Higgsfield-Connector in Claude und ein Higgsfield-Konto mit Credits
 
 Ohne Premiere-MCP funktioniert der Grobschnitt trotzdem: Die Sequenz wird als XML über Datei > Importieren geladen.

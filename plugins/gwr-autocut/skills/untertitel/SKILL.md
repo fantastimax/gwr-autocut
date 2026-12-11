@@ -2,12 +2,12 @@
 name: untertitel
 description: "This skill should be used when subtitles or captions are needed: \"Untertitel\", \"Captions\", \"Untertitel einbrennen\", \"SRT für YouTube\", \"Wort-für-Wort-Untertitel wie bei Reels\", \"Text mitlaufen lassen\", or when the briefing asks for subtitles in the GWR-Videoschnitt workflow.\n"
 metadata:
-  version: "0.6.0"
+  version: "0.7.0"
 ---
 
 # Untertitel
 
-Untertitel entstehen aus dem Schnittplan + den Wort-Zeitstempeln. Die Zeiten werden automatisch auf die geschnittene Timeline umgerechnet – nach jeder Schnittänderung einfach neu erzeugen.
+**Untertitel werden in Premiere angelegt** – auf einer Untertitelspur der Sequenz, nicht als eingebranntes Video. Der Text entsteht aus dem Schnittplan + den Wort-Zeitstempeln. Die Zeiten werden automatisch auf die geschnittene Timeline umgerechnet – nach jeder Schnittänderung einfach neu erzeugen.
 
 ## 1. Text korrekt machen (wichtigster Schritt)
 - Transkripte der verwendeten Clips auf falsch erkannte Namen, Marken, Fachbegriffe prüfen (Whisper schreibt z. B. „Cloud“ statt „Claude“).
@@ -26,9 +26,16 @@ Steht `"kunde"` im Schnittplan, kommen Stil, Schrift (inkl. Schriftdateien beim 
 ```
 python3 ${CLAUDE_PLUGIN_ROOT}/scripts/untertitel.py schnittplan/v004.json --stil social --gross --hervorheben --format srt ass
 ```
-Ergebnis in `export/`: `.srt` (Premiere: Datei > Importieren, dann auf eine Untertitelspur ziehen), `.ass` (gestylt, zum Einbrennen).
+Ergebnis in `export/`: `.srt` (für Premiere), `.ass` (nur für eingebrannte Abnahme-Vorschauen).
+Gibt es keinen Schnittplan (Schnitt nur in Premiere gemacht): Transkript der Sequenz mit `transcribe_audio` bzw. Premiere-Transkript, dann `plan_captions` (Standard `netflix_adult`, Hochformat `social_9x16`, `cut_times` aus den Schnittpunkten) → SRT.
 
-## 4. Einbrennen (für Abnahme oder Social-Export)
+## 4. In Premiere anlegen (Standard)
+1. `check_captions` auf die SRT (Lesegeschwindigkeit, Zeilenlänge, Überschneidungen, Schnitte) – Befunde korrigieren.
+2. **Klassisch** (YouTube, Website, Barrierefreiheit, Abgabe als Sidecar): `create_caption_track` mit der SRT auf die aktive Sequenz. Stil (Schrift, Größe, Position aus dem Kundenprofil) in Premiere im Untertitel-Stil festlegen. Abgabe als `.srt` oder in den Export eingebrannt – laut Briefing.
+3. **Social-Stil** (groß, Wort für Wort, eingebrannt): `add_caption_graphics` mit einer **in After Effects gebauten MOGRT** (Premiere-MOGRTs lassen sich nicht befüllen) auf eine eigene, leere Videospur über allen Bildern. Vorlage einmalig pro Kunde in AE bauen (Skill `effekt-szenen`), als `.mogrt` im Kundenprofil unter `vorlagen/` ablegen.
+4. Kontrolle: `export_frame` an 2–3 Stellen – lesbar, nicht über Gesichtern/Grafiken, Safe Zones.
+
+## 5. Einbrennen per ffmpeg (nur Abnahme-Vorschau)
 ```
 python3 ${CLAUDE_PLUGIN_ROOT}/scripts/untertitel.py schnittplan/v004.json --stil social --gross --hervorheben --brennen export/final.mp4
 ```

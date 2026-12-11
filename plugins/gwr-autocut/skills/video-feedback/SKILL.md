@@ -2,7 +2,7 @@
 name: video-feedback
 description: "This skill should be used when the user gives feedback on a cut: \"bei 0:42 zu lang\", \"nimm eine andere Szene\", \"Musik leiser\", \"Feedback zum Schnitt\", \"nächste Version\", \"Änderungen einarbeiten\", or pastes client notes with timecodes for a GWR-Videoschnitt project.\n"
 metadata:
-  version: "0.6.0"
+  version: "0.7.0"
 ---
 
 # Feedbackrunde
@@ -19,6 +19,7 @@ Jede Runde erzeugt eine neue Version. Nichts wird überschrieben.
 - `vNNN.json` nach `v(NNN+1).json` kopieren, `version` hochzählen, Änderungen einarbeiten, in `notizen` zusammenfassen.
 - Alternative Szene gesucht? Im Logbuch/Transkript nach Ersatz suchen, 1–2 Optionen nennen, wenn die Wahl nicht klar ist.
 - Neue KI-Szene nötig → `ki-video`.
+- Betrifft das Feedback eine AE-Szene (`ae`-Eintrag / Dynamic-Link-Clip): **Timing/Länge → Premiere**, **Inhalt (Text, Animation, Effekt) → After Effects** (Skill `effekt-szenen`), AE-Projekt speichern. AE-Komps nicht neu anlegen, sondern die bestehende ändern.
 - Danach wie beim Schnitt: `pruefen` → `tabelle` → `vorschau` → **Qualitätsprüfung** (Prüf-Agent bzw. `pruefung.py`) → `xml` (siehe `video-schnitt`).
 - Ist der Nutzer schon in Premiere am Arbeiten (eigene Änderungen in der Sequenz)? Dann **nicht** einfach eine neue XML drüberlegen, sondern fragen: neue Sequenz importieren (Standard) oder Änderung per MCP gezielt in der bestehenden Sequenz machen.
 

@@ -2,7 +2,7 @@
 name: reframing
 description: "This skill should be used when landscape footage must become vertical or square: \"Hochformat\", \"9:16\", \"für Reels/TikTok/Shorts umwandeln\", \"Reframing\", \"4:5 für Instagram\", \"1:1\", \"Person soll im Bild bleiben\", or when a 16:9 video needs a social cut-down in the GWR-Videoschnitt workflow.\n"
 metadata:
-  version: "0.6.0"
+  version: "0.7.0"
 ---
 
 # Reframing (16:9 → 9:16 / 4:5 / 1:1)

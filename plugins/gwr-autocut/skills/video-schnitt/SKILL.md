@@ -2,10 +2,12 @@
 name: video-schnitt
 description: "This skill should be used to create a cut: \"mach den ersten Schnitt\", \"Grobschnitt\", \"schneide die Versprecher raus\", \"finde die lustigsten Szenen\", \"bau das Video nach Storyboard\", \"Highlights aus dem Podcast\", or after footage was logged / AI clips were generated in the GWR-Videoschnitt workflow. Produces a versioned cut plan, a timecoded preview MP4 and a Premiere XML sequence.\n"
 metadata:
-  version: "0.6.0"
+  version: "0.7.0"
 ---
 
 # Schnitt erstellen
+
+**Alle Schnitte passieren in Premiere** – der Schnittplan beschreibt sie, die XML bzw. das MCP setzt sie in der Premiere-Sequenz um; Änderungen an einer bestehenden Sequenz macht das Premiere-MCP direkt. Effektbasierte Szenen werden **nicht** im Schnitt gebaut, sondern als `ae`-Einträge markiert und später in After Effects umgesetzt und per Dynamic Link geholt (Skill `effekt-szenen`, Arbeitsteilung: `${CLAUDE_PLUGIN_ROOT}/references/premiere-after-effects.md`).
 
 Der Schnitt entsteht als **Schnittplan** (JSON), nicht durch Klicken in Premiere. Format: `${CLAUDE_PLUGIN_ROOT}/references/schnittplan-format.md` – vor dem ersten Plan lesen. Handwerk: `${CLAUDE_PLUGIN_ROOT}/references/schnittregeln.md` – immer anwenden. Kunden-CI: Profil des Kunden (`kundenprofil.py zeigen <kürzel>`) – im Plan oben `"kunde": "<kürzel>"` setzen.
 
@@ -46,11 +48,12 @@ Die Shotlist aus `ki-video` ist die Reihenfolge, Clips liegen in `generiert/`. V
 Laut Checkliste im Briefing gleich mit einbauen, damit der erste Schnitt schon „fertig“ wirkt:
 - bereinigter Ton aus `aufbereitet/` (`audio-feinschliff`)
 - Musik auf Takt + Ducking (`musik-schnitt`)
-- Bauchbinden, Titel, Endcard (`motion-graphics`)
+- Bauchbinden, Titel, Endcard (`motion-graphics`) – in der Vorschau als Vorlagen-Render, in Premiere später als AE-Dynamic-Link
+- Effekt-Szenen (Compositing, Tracking, Logo ins Bild …) als `ae`-Eintrag am Segment markieren; in der Vorschau läuft das Rohbild
 - Soundeffekte (`sounddesign`) – als letzter Schritt vor der Vorschau, da sie sich an Schnitten orientieren
 - Look (`farb-looks`) über `sequenz.look`
 - Hochformat-Fassung (`reframing`) als eigener Plan
-- Untertitel (`untertitel`) – nach der Vorschau, in die Abnahme-Vorschau eingebrannt, wenn gewünscht
+- Untertitel (`untertitel`) – nach der Vorschau; in Premiere als Untertitelspur, in die Abnahme-Vorschau eingebrannt, wenn gewünscht
 
 ## Prüfen, Vorschau, Premiere
 ```
@@ -63,6 +66,7 @@ python3 ${CLAUDE_PLUGIN_ROOT}/scripts/schnittplan.py xml      schnittplan/v001.j
 2. `v001.md` lesen: Ergibt der Text hintereinander Sinn? Länge passt zum Briefing?
 3. Vorschau erzeugen; an 3–5 kritischen Schnittstellen Standbilder ziehen und ansehen.
 4. XML erzeugen. Steht in `briefing.json` ein `premiere_projekt`: die Sequenz in **diese** Datei importieren (per MCP: Projekt öffnen, XML importieren; sonst Nutzer: Datei öffnen > Datei > Importieren). Nichts Bestehendes darin ändern. Sind Premiere-Werkzeuge verfügbar: XML importieren und Sequenz öffnen (siehe `${CLAUDE_PLUGIN_ROOT}/references/premiere-mcp.md`). Sonst dem Nutzer sagen: Premiere > Datei > Importieren > `export/v001.xml`.
+5. Segmente mit `ae`-Eintrag: nach dem Import in Premiere mit Skill `effekt-szenen` umsetzen (Clip an AE senden bzw. Grafik-Komp bauen) – sobald der Schnitt dort steht, damit AE nicht an Szenen arbeitet, die noch wegfallen.
 
 ## Qualitätsprüfung vor der Übergabe (Pflicht)
 Jede neue Version wird unabhängig geprüft, bevor der Nutzer sie sieht:

@@ -2,7 +2,7 @@
 name: farb-looks
 description: "This skill should be used for colour work: \"Farbkorrektur\", \"Color Grading\", \"Look anwenden\", \"warmer Look\", \"Clips farblich angleichen\", \"das Material ist zu dunkel/blass\", \"LUT\", \"wie der Look im Referenzvideo\", or when footage from different cameras must match in the GWR-Videoschnitt workflow.\n"
 metadata:
-  version: "0.6.0"
+  version: "0.7.0"
 ---
 
 # Farbe & Looks
@@ -37,6 +37,9 @@ Gibt pro Clip einen `farbe`-Vorschlag (Helligkeit/Kontrast/Sättigung) aus und s
 - Für alle: `"sequenz": {"breite": 1920, "hoehe": 1080, "fps": 25, "look": "gwr_warm"}`
 - Pro Segment: `"look": "filmisch"` oder `"look": "aus"`, Angleichung: `"farbe": {"helligkeit": 0.05, "kontrast": 1.1, "saettigung": 1.05}`
 Die Vorschau wendet das an. In Premiere (Finalisierung) dieselbe LUT in Lumetri > Kreativ > Look laden und die Angleichung in Lumetri > Grundkorrektur nachziehen – per MCP oder manuell. Die `.cube`-Dateien liegen im Plugin-Ordner `looks/`.
+
+## Premiere und After Effects
+Farbe wird nur in Premiere gemacht (Lumetri-Farbe, am besten auf einer Einstellungsebene über der ganzen Sequenz). Dynamic-Link-Szenen aus After Effects laufen darunter mit durch – in AE deshalb **keinen** Look/LUT auf Komps legen. Auf deutschen Premiere-Versionen heißt der Effekt „Lumetri-Farbe“; LUT-Dateien lassen sich per Skript nicht immer laden → Werte (Temperatur, Kontrast, Sättigung …) numerisch setzen und die `.cube` dem Nutzer zum manuellen Laden nennen.
 
 ## Grenzen
 Gesichter/Hauttöne immer im Blick behalten; Looks dezent dosieren. Starke Fehlbelichtung oder Mischlicht sind Fälle für die manuelle Korrektur in Premiere – offen ansprechen.

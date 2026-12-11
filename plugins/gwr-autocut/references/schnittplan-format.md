@@ -52,6 +52,8 @@ Alle Zeiten in **Sekunden** (Dezimalzahlen). Pfade relativ zum Projektordner.
 
 **ton** – Musik und Sounds. `start` oder `an`/`versatz`, `pegel_db`, `einblenden`/`ausblenden` (Sekunden, nur Vorschau). Musik wird automatisch am Videoende gekappt. In Premiere landen Tonspuren auf A4/A5 (spur 3), A6/A7 (spur 4) …
 
+**ae** (an Hauptspur-Segment oder Überlagerung, optional) – kennzeichnet eine Effekt-Szene/Grafik, die in After Effects gebaut und per Dynamic Link in Premiere geholt wird: `{"komp": "FX_s07_TrikotLogo", "aufgabe": "Logo linke Brust tracken", "status": "offen|in_arbeit|fertig"}`. In der Vorschau läuft das Rohbild bzw. der Vorlagen-Render; die Premiere-XML bekommt an der Stelle einen Marker `AE: <komp> – <aufgabe>`. Siehe `premiere-after-effects.md`.
+
 **marker** – Hinweise für die Finalisierung (Bauchbinden, Textideen, offene Fragen).
 
 ## Farbe & Ducking
@@ -73,4 +75,4 @@ python3 ${CLAUDE_PLUGIN_ROOT}/scripts/schnittplan.py xml      schnittplan/v002.j
 `pruefen` meldet fehlende Dateien, In/Out außerhalb des Clips, kaputte `an`-Verweise und – wenn ein Transkript existiert – **Schnitte mitten im Wort**. Eine Version gilt erst als fertig, wenn `pruefen` ohne Fehler und ohne Wort-Warnungen durchläuft.
 
 ## Noch nicht im Plan abgebildet
-Blenden/Übergänge, Keyframe-Animationen (Zoom/Position), Speed-Ramps. Untertitel entstehen separat (Skill `untertitel`). Diese passieren in der Finalisierung in Premiere (per MCP oder von Hand) und werden als `marker` vorgemerkt.
+Blenden/Übergänge, Keyframe-Animationen (Zoom/Position), Speed-Ramps. Untertitel entstehen separat in Premiere (Skill `untertitel`). Diese passieren in der Finalisierung in Premiere (per MCP oder von Hand) und werden als `marker` vorgemerkt. Effekte (Compositing, Tracking, Grafik-Animation) passieren in After Effects (`ae`-Eintrag, Skill `effekt-szenen`).

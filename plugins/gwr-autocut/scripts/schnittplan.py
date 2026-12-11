@@ -14,6 +14,7 @@ Format des Plans: siehe references/schnittplan-format.md im Plugin.
 from __future__ import annotations
 
 import argparse
+import re
 import shutil
 import subprocess
 import sys
@@ -53,6 +54,30 @@ class Plan:
         self.gesamt = self.haupt[-1]["tl_ende"] if self.haupt else 0.0
         self.ueber = self._ueber_aufloesen()
         self.ton = self._ton_aufloesen()
+        self._ae_pruefen()
+
+    # -- After-Effects-Szenen (Dynamic Link)
+    def _ae_pruefen(self) -> None:
+        """Prüft 'ae'-Einträge: Effekt-Szenen, die in After Effects gebaut werden."""
+        komps: dict[str, str] = {}
+        for e in self.haupt + self.ueber:
+            ae = e.get("ae")
+            if ae is None:
+                continue
+            if not isinstance(ae, dict) or not str(ae.get("komp", "")).strip():
+                self.fehler.append(f"{e['id']}: 'ae' braucht ein Objekt mit 'komp' (Name der AE-Komposition)")
+                continue
+            name = str(ae["komp"])
+            if not re.fullmatch(r"[A-Za-z0-9_.-]+", name):
+                self.warnungen.append(f"{e['id']}: AE-Komp '{name}' enthält Leer-/Sonderzeichen (Regel: FX_/GFX_<id>_<kurz>)")
+            if name in komps:
+                self.warnungen.append(f"{e['id']}: AE-Komp '{name}' wird auch von {komps[name]} benutzt")
+            komps[name] = e["id"]
+            if ae.get("status", "offen") not in ("offen", "in_arbeit", "fertig"):
+                self.warnungen.append(f"{e['id']}: AE-Status '{ae.get('status')}' unbekannt (offen|in_arbeit|fertig)")
+
+    def ae_offen(self) -> list[dict]:
+        return [e for e in self.haupt + self.ueber if isinstance(e.get("ae"), dict) and e["ae"].get("status") != "fertig"]
 
     # -- Hilfen
     def datei(self, quelle: str) -> Path:
@@ -268,6 +293,12 @@ def befehl_pruefen(plan: Plan) -> bool:
         print("FEHLER:  ", f)
     for w in plan.warnungen:
         print("Warnung: ", w)
+    offen = plan.ae_offen()
+    if offen:
+        print(f"\nAfter-Effects-Szenen offen ({len(offen)}) – in AE bauen, per Dynamic Link holen (Skill effekt-szenen):")
+        for e in offen:
+            print(f"  {zeitcode(e['tl_start'])} {e['id']}: {e['ae']['komp']} [{e['ae'].get('status', 'offen')}]"
+                  + (f" – {e['ae']['aufgabe']}" if e['ae'].get('aufgabe') else ""))
     status = "OK" if not plan.fehler else "NICHT OK"
     print(f"\n{status} – {len(plan.haupt)} Segmente, {len(plan.ueber)} Überlagerungen, "
           f"{len(plan.ton)} Tonspuren, Länge {zeitcode(plan.gesamt)}")
@@ -405,6 +436,11 @@ class XmlBauer:
             if e.get("ton", True) and m.get("hat_ton"):
                 for k in range(1, min(m.get("ton_kanaele", 1), 2) + 1):
                     aspuren.setdefault(k, []).append(self.clipitem(e, "audio", k, float(e.get("pegel_db", 0))))
+        for e in p.haupt + p.ueber:
+            ae = e.get("ae")
+            if isinstance(ae, dict) and ae.get("komp"):
+                text = f"AE: {ae['komp']}" + (f" – {ae['aufgabe']}" if ae.get("aufgabe") else "")
+                marker.append({"zeit": e["tl_start"], "text": text, "laenge": e["laenge"]})
         for e in p.ueber:
             if not e.get("quelle"):
                 marker.append({"zeit": e["tl_start"], "text": f"PLATZHALTER {e['id']}: {e.get('platzhalter', '')}",

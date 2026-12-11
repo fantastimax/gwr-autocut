@@ -8,7 +8,7 @@
     {
       "name": "gwr-autocut",
       "source": "./plugins/gwr-autocut",
-      "description": "Videoschnitt-Agent: Fragebogen, Material sichten, Grobschnitt, KI-Szenen, Untertitel, Motion Graphics, Musik, Sounddesign, Looks, Reframing, Feedbackrunden und Finalisierung in Adobe Premiere."
+      "description": "Videoschnitt-Agent: Fragebogen, Material sichten, Grobschnitt, KI-Szenen, Untertitel, Motion Graphics, Musik, Sounddesign, Looks, Reframing, Feedbackrunden und Finalisierung – Schnitt in Adobe Premiere, Effekt-Szenen und Grafiken aus After Effects per Dynamic Link, Untertitel in Premiere."
     }
   ]
 }

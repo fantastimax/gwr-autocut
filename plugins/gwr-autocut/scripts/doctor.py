@@ -45,6 +45,34 @@ def gpu() -> str:
     return "keine (CPU – Transkription langsamer, funktioniert aber)"
 
 
+def after_effects() -> str | None:
+    """Findet AfterFX.exe bzw. die AE-App: AE_MCP_EXE, Registry (Windows), Standardpfade."""
+    import os
+    from pathlib import Path
+    kandidaten = []
+    if os.environ.get("AE_MCP_EXE"):
+        kandidaten.append(Path(os.environ["AE_MCP_EXE"]))
+    if SYSTEM == "Windows":
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Adobe\After Effects") as k:
+                for i in range(winreg.QueryInfoKey(k)[0]):
+                    with winreg.OpenKey(k, winreg.EnumKey(k, i)) as v:
+                        kandidaten.append(Path(winreg.QueryValueEx(v, "InstallPath")[0]) / "AfterFX.exe")
+        except OSError:
+            pass
+        for basis in (Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "Adobe",):
+            kandidaten += sorted(basis.glob("Adobe After Effects */Support Files/AfterFX.exe"), reverse=True)
+    elif SYSTEM == "Darwin":
+        kandidaten += sorted(Path("/Applications").glob("Adobe After Effects */Adobe After Effects *.app"), reverse=True)
+    for k in kandidaten:
+        if k.exists():
+            hinweis_env = "" if os.environ.get("AE_MCP_EXE") or "Program Files" in str(k) or SYSTEM != "Windows" \
+                else " – nicht im Standardpfad: AE_MCP_EXE setzen!"
+            return str(k) + hinweis_env
+    return None
+
+
 def main() -> None:
     pruefungen = []
 
@@ -81,6 +109,10 @@ def main() -> None:
                   "sudo apt install libreoffice"))
     check("Node.js (für Premiere-MCP)", shutil.which("node"), False, version(["node", "--version"]),
           hinweis("brew install node", "winget install OpenJS.NodeJS.LTS", "sudo apt install nodejs npm"))
+    ae = after_effects()
+    check("After Effects (Effekt-Szenen per Dynamic Link)", ae, False, ae or "",
+          "After Effects installieren; liegt es nicht im Standardpfad: Benutzer-Umgebungsvariable AE_MCP_EXE "
+          "auf …/Support Files/AfterFX.exe setzen (Windows: setx AE_MCP_EXE \"…\")")
     check("yt-dlp (Referenzvideos laden, optional)", shutil.which("yt-dlp"), False, "", "pip install yt-dlp")
 
     if "--json" in sys.argv:
@@ -93,7 +125,7 @@ def main() -> None:
             print(f" {zeichen} {p['name']}{zusatz}")
             if not p["ok"]:
                 print(f"     → {p['installieren']}")
-        print("\nPremiere-Verbindung wird separat geprüft (siehe Setup-Skill).")
+        print("\nPremiere- und After-Effects-Verbindung werden separat geprüft (siehe Setup-Skill).")
     fehlend = [p for p in pruefungen if p["pflicht"] and not p["ok"]]
     sys.exit(1 if fehlend else 0)
 

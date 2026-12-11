@@ -1,6 +1,6 @@
 # GWR AutoCut
 
-Videoschnitt-Agent für Claude: vom Briefing über das Sichten von Rohmaterial, den ersten Schnitt und KI-generierte Szenen bis zu Feedbackrunden und dem fertigen Export aus Adobe Premiere.
+Videoschnitt-Agent für Claude: vom Briefing über das Sichten von Rohmaterial, den ersten Schnitt und KI-generierte Szenen bis zu Feedbackrunden und dem fertigen Export aus Adobe Premiere. Geschnitten wird immer in Premiere; effektbasierte Szenen und animierte Grafiken baut After Effects und liefert sie per Dynamic Link zurück, Untertitel entstehen in Premiere.
 
 Dieses Repository ist ein **Claude-Plugin-Marketplace**. Es enthält das Plugin `gwr-autocut` im Ordner [`plugins/gwr-autocut`](plugins/gwr-autocut) – dort steht auch die ausführliche Beschreibung aller Skills und Skripte.
 
@@ -19,7 +19,7 @@ claude plugin marketplace add fantastimax/gwr-autocut
 claude plugin install gwr-autocut@gwr-plugins
 ```
 
-Danach in Claude schreiben: **„Richte den Videoschnitt ein“**. Der Setup-Skill prüft den Rechner, installiert fehlende Programme (nach Rückfrage) und verbindet Premiere.
+Danach in Claude schreiben: **„Richte den Videoschnitt ein“**. Der Setup-Skill prüft den Rechner, installiert fehlende Programme (nach Rückfrage) und verbindet Premiere und After Effects.
 
 ## Aktualisieren
 
@@ -34,6 +34,7 @@ Einfach losschreiben, z. B. „Neues Video: Imagefilm für Kunde X, Material lie
 
 - Python 3.9+, FFmpeg, faster-whisper (Transkription) – richtet der Setup-Skill ein
 - Adobe Premiere Pro, optional mit einem Community-Premiere-MCP für die Finalisierung
+- Adobe After Effects für Effekt-Szenen und Grafiken (Dynamic Link), mit dem AE-MCP `@kumoproductions/mcp-aftereffects` und dem AE-Panel des Premiere-MCP
 - Für KI-Szenen: Higgsfield-Connector in Claude und ein Higgsfield-Konto mit Credits
 
 Kundenprofile (CI) und Videoprojekte liegen **nicht** in diesem Repository, sondern auf dem eigenen Rechner bzw. einem gemeinsamen Laufwerk.

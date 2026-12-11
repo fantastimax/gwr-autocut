@@ -2,7 +2,7 @@
 name: ki-video
 description: "This skill should be used when video content should be AI-generated: \"erstelle ein komplett KI-generiertes Video nach Script\", \"generier mir diese Szene\", \"KI-Szene einsetzen\", \"mach daraus ein KI-Video\", \"Voiceover generieren\", \"Animatic\", or when the briefing sets material to \"ki\" or \"mix\" in the GWR-Videoschnitt workflow. Uses the Higgsfield connector for images, video and audio.\n"
 metadata:
-  version: "0.6.0"
+  version: "0.7.0"
 ---
 
 # KI-Video (komplett generiert oder Mix)
@@ -57,4 +57,4 @@ analyse.py "<projekt>" --nur generiert/vo/vo_v1.mp3
 - `ki_shotlist.py kosten` am Ende im Projekt-Feedback-Log notieren.
 
 ## Grenzen offen ansprechen
-Lesbarer Text, Logos und exakte Produktdetails gelingen KI-Modellen schlecht → als Grafik/Compositing lösen. Keine realen, identifizierbaren Personen ohne Einverständnis. Markenrechte Dritter beachten.
+Lesbarer Text, Logos und exakte Produktdetails gelingen KI-Modellen schlecht → als Grafik/Compositing in After Effects lösen (Skill `effekt-szenen`, per Dynamic Link zurück nach Premiere). Keine realen, identifizierbaren Personen ohne Einverständnis. Markenrechte Dritter beachten.

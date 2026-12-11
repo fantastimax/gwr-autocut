@@ -1,7 +1,7 @@
 {
   "name": "gwr-autocut",
-  "version": "0.6.0",
-  "description": "Videoschnitt-Agent für Goodwillrun: Kundenprofile (CI pro Kunde), Briefing, Material sichten, Grobschnitt, KI-Szenen und komplett KI-generierte Videos, Audio-Feinschliff, Untertitel, Motion Graphics, Musik- und Sounddesign, Looks, Hochformat-Reframing, Referenz-Analyse, Feedbackrunden und Finalisierung in Adobe Premiere.",
+  "version": "0.7.0",
+  "description": "Videoschnitt-Agent für Goodwillrun: Kundenprofile (CI pro Kunde), Briefing, Material sichten, Grobschnitt, KI-Szenen und komplett KI-generierte Videos, Audio-Feinschliff, Untertitel, Motion Graphics, Musik- und Sounddesign, Looks, Hochformat-Reframing, Referenz-Analyse, Feedbackrunden und Finalisierung – Schnitt in Adobe Premiere, Effekt-Szenen und Grafiken aus After Effects per Dynamic Link, Untertitel in Premiere.",
   "author": {
     "name": "Max Exner (GOODWILLRUN)"
   },
@@ -9,6 +9,8 @@
     "video",
     "schnitt",
     "premiere",
+    "after-effects",
+    "dynamic-link",
     "whisper",
     "higgsfield",
     "imagefilm",

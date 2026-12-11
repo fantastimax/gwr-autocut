@@ -2,7 +2,7 @@
 name: video-briefing
 description: "This skill should be used when the user starts a new video: \"neues Video\", \"schneide mir ein Video\", \"Imagefilm schneiden\", \"Vlog schneiden\", \"Podcast-Highlights\", \"Reel machen\", \"KI-Video nach Script\", \"hier ist das Storyboard\", \"Briefing für ein Video\". It is the entry point of the GWR-Videoschnitt workflow: it runs the start questionnaire and derives the production plan.\n"
 metadata:
-  version: "0.6.0"
+  version: "0.7.0"
 ---
 
 # Video-Briefing & Fragebogen
