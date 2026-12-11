@@ -57,6 +57,9 @@ def ffprobe(datei: Path) -> dict:
             b, h = h, b
         info.update({
             "breite": b, "hoehe": h,
+            # gespeicherte (ungedrehte) Masse + Drehung laut Metadaten, z. B. -90 bei Handy-Hochkant
+            "roh_breite": int(video.get("width", 0)), "roh_hoehe": int(video.get("height", 0)),
+            "rotation": rotation,
             "fps": round(float(fps), 3), "fps_bruch": f"{fps.numerator}/{fps.denominator}",
             "codec": video.get("codec_name"),
         })

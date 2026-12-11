@@ -25,5 +25,5 @@ Der Ausschnitt folgt automatisch Gesichtern (sonst der Bewegung) – mit ruhiger
 
 ## Hinweise
 - Wenn Audio-Feinschliff gemacht wurde: das bereinigte `00 Material/08 Aufbereitet/<clip>.mov` als Quelle fürs Reframing nehmen.
-- Bildschirmaufnahmen, Grafiken, Text im Bild: lieber Split-Layout (oben Bild, unten Person) als Gesichtsverfolgung – als eigene Überlagerung mit `rahmen` bauen.
+- Bildschirmaufnahmen, Grafiken, Text im Bild: lieber Split-Layout (oben Bild, unten Person) als Gesichtsverfolgung – als eigene Überlagerung mit `feld` (oben) bauen, Person auf der Hauptspur mit `feld` (unten) + `ausschnitt` – landet so direkt in Premiere.
 - Hochauflösendes Material (4K) liefert beim Ausschnitt deutlich bessere Qualität als 1080p.

@@ -277,6 +277,58 @@ class Plan:
                          f"saturation={float(f.get('saettigung', 1))}:gamma={float(f.get('gamma', 1))}")
         return ",".join(teile) + ("," if teile else "")
 
+    # -- Bildausschnitt / Platzierung (Premiere-Bewegung und Vorschau rechnen damit gleich)
+    def platzierung(self, e: dict) -> dict | None:
+        """Wo und wie groß eine Quelle im Sequenzbild sitzt.
+
+        Felder am Eintrag (alle relativ 0–1, optional):
+          feld       {"x","y","breite","hoehe"}  Bildbereich, den die Quelle füllt (Standard: ganzes Bild);
+                                                 was über das Feld hinausragt, wird abgeschnitten (Splitscreen)
+          ausschnitt {"x","y","zoom"}            Bildmitte in der Quelle; zoom 1 = Feld gerade gefüllt
+          rahmen     {"x","y","breite"}          ältere Form für Logos: linke obere Ecke + Breite, ganze Quelle
+        Ohne feld/ausschnitt/rahmen wird die Quelle eingepasst (wie in der Vorschau).
+        Rückgabe in Sequenz-Pixeln (Anzeige-Ausrichtung, also nach Drehung) oder None ohne Bild-Metadaten.
+        """
+        q = e.get("quelle")
+        m = self.meta(q) if q else None
+        if not m or not m.get("breite") or not m.get("hoehe"):
+            return None
+        W, H, B, Hq = self.breite, self.hoehe, float(m["breite"]), float(m["hoehe"])
+        rahmen, feld, aus = e.get("rahmen"), e.get("feld"), e.get("ausschnitt")
+        if rahmen and not (feld or aus):
+            k = float(rahmen.get("breite", 0.25)) * W / B
+            fx, fy = float(rahmen.get("x", 0)) * W, float(rahmen.get("y", 0)) * H
+            fw, fh = B * k, Hq * k
+            cx, cy = B / 2, Hq / 2
+        else:
+            feld = feld or {}
+            fx, fy = float(feld.get("x", 0)) * W, float(feld.get("y", 0)) * H
+            fw, fh = float(feld.get("breite", 1)) * W, float(feld.get("hoehe", 1)) * H
+            if aus:
+                k = max(fw / B, fh / Hq) * max(float(aus.get("zoom", 1)), 1e-3)
+                sw, sh = fw / k, fh / k   # sichtbarer Quellbereich
+                cx = float(aus.get("x", 0.5)) * B
+                cy = float(aus.get("y", 0.5)) * Hq
+                cx = min(max(cx, sw / 2), B - sw / 2) if sw < B else B / 2
+                cy = min(max(cy, sh / 2), Hq - sh / 2) if sh < Hq else Hq / 2
+            else:
+                k = min(fw / B, fh / Hq)
+                cx, cy = B / 2, Hq / 2
+        px, py = fx + fw / 2 + (B / 2 - cx) * k, fy + fh / 2 + (Hq / 2 - cy) * k
+        links, oben = px - B * k / 2, py - Hq * k / 2
+        rechts, unten = links + B * k, oben + Hq * k
+        cl, co = max(0.0, fx - links), max(0.0, fy - oben)
+        cr, cu = max(0.0, rechts - (fx + fw)), max(0.0, unten - (fy + fh))
+        return {
+            "k": k, "px": px, "py": py,
+            # Zuschnitt in % der angezeigten Quelle (oben/rechts/unten/links)
+            "zuschnitt": (co / (Hq * k) * 100, cr / (B * k) * 100, cu / (Hq * k) * 100, cl / (B * k) * 100),
+            # Vorschau: sichtbarer Quellbereich (Anzeige-Pixel) und Ziel im Bild
+            "quelle_fenster": (cl / k, co / k, (B * k - cl - cr) / k, (Hq * k - co - cu) / k),
+            "ziel": (links + cl, oben + co, B * k - cl - cr, Hq * k - co - cu),
+            "voll": not (feld or aus or rahmen),
+        }
+
     def wortschnitte_pruefen(self) -> None:
         for e in self.haupt + [u for u in self.ueber if u.get("ton")] + [t for t in self.ton if t.get("sprache")]:
             if not e.get("quelle") or self.ist_bild(e["quelle"]) or e.get("ton") is False:
@@ -381,14 +433,51 @@ class XmlBauer:
         dauer = self.f(m.get("dauer", 3600)) if not self.plan.ist_bild(quelle) else self.f(3600)
         medien = ""
         if m.get("hat_video", True):
-            medien += (f"<video><samplecharacteristics>{self.rate}<width>{m.get('breite', self.plan.breite)}"
-                       f"</width><height>{m.get('hoehe', self.plan.hoehe)}</height></samplecharacteristics></video>")
+            # gespeicherte (ungedrehte) Masse: Premiere rechnet 'center' der Bewegung damit um
+            medien += (f"<video><samplecharacteristics>{self.rate}"
+                       f"<width>{m.get('roh_breite') or m.get('breite', self.plan.breite)}</width>"
+                       f"<height>{m.get('roh_hoehe') or m.get('hoehe', self.plan.hoehe)}</height>"
+                       f"</samplecharacteristics></video>")
         if m.get("hat_ton"):
             medien += (f"<audio><samplecharacteristics><depth>16</depth><samplerate>{m.get('ton_rate', 48000)}"
                        f"</samplerate></samplecharacteristics><channelcount>{m.get('ton_kanaele', 2)}"
                        f"</channelcount></audio>")
         return (f'<file id="{fid}"><name>{escape(p.name)}</name><pathurl>{escape(pathurl(p))}</pathurl>'
                 f"{self.rate}<duration>{dauer}</duration><media>{medien}</media></file>")
+
+    def bewegung_xml(self, e: dict) -> str:
+        """Basic-Motion-Filter (Premiere: Bewegung) für Drehung, Skalierung, Position und Zuschnitt.
+
+        Premiere übernimmt beim FCP-XML-Import die Drehungs-Metadaten (Handy-Hochkant) nicht –
+        deshalb wird die Drehung hier ausdrücklich gesetzt. Kodierung wie Premiere selbst exportiert:
+        center = (Position − Bildmitte) / ungedrehte Quellbreite bzw. -höhe; Zuschnitt in % der
+        ungedrehten Quelle (Premiere schneidet vor dem Drehen zu).
+        """
+        p = self.plan
+        pl = p.platzierung(e)
+        if pl is None:
+            return ""
+        m = p.meta(e["quelle"]) or {}
+        rot = (-int(m.get("rotation", 0))) % 360          # Metadaten -90 -> in Premiere 90° drehen
+        rb, rh = float(m.get("roh_breite") or m["breite"]), float(m.get("roh_hoehe") or m["hoehe"])
+        o, r, u, l = pl["zuschnitt"]
+        # Anzeige-Kanten -> Kanten der ungedrehten Quelle (Drehung im Uhrzeigersinn)
+        quelle = {0: (l, o, r, u), 90: (o, r, u, l), 180: (r, u, l, o), 270: (u, l, o, r)}.get(rot, (l, o, r, u))
+        cx, cy = (pl["px"] - p.breite / 2) / rb, (pl["py"] - p.hoehe / 2) / rh
+        skal = pl["k"] * 100
+        if (rot == 0 and abs(skal - 100) < 0.01 and abs(cx) < 1e-5 and abs(cy) < 1e-5
+                and max(quelle) < 0.01):
+            return ""   # Premiere-Standard passt schon
+        par = lambda pid, name, wert: (f"<parameter><parameterid>{pid}</parameterid><name>{name}</name>"
+                                       f"<value>{wert}</value></parameter>")
+        return ("<filter><effect><name>Basic Motion</name><effectid>basic</effectid>"
+                "<effectcategory>motion</effectcategory><effecttype>motion</effecttype><mediatype>video</mediatype>"
+                + par("scale", "Scale", f"{skal:.4f}") + par("rotation", "Rotation", rot)
+                + par("center", "Center", f"<horiz>{cx:.6f}</horiz><vert>{cy:.6f}</vert>")
+                + par("centerOffset", "Anchor Point", "<horiz>0</horiz><vert>0</vert>")
+                + par("leftcrop", "Left", f"{quelle[0]:.4f}") + par("topcrop", "Top", f"{quelle[1]:.4f}")
+                + par("rightcrop", "Right", f"{quelle[2]:.4f}") + par("bottomcrop", "Bottom", f"{quelle[3]:.4f}")
+                + "</effect></filter>")
 
     def clipitem(self, e: dict, art: str, kanal: int = 1, pegel_db: float = 0.0, duck: dict | None = None) -> str:
         self.n += 1
@@ -418,6 +507,8 @@ class XmlBauer:
                     "<mediatype>audio</mediatype><parameter><parameterid>level</parameterid>"
                     f"<name>Level</name><valuemin>0</valuemin><valuemax>3.98109</valuemax>"
                     f"<value>{linear:.5f}</value>{keys}</parameter></effect></filter>")
+        if art == "video":
+            filt = self.bewegung_xml(e)
         quellspur = (f"<sourcetrack><mediatype>audio</mediatype><trackindex>{kanal}</trackindex></sourcetrack>"
                      if art == "audio" else "")
         return (f'<clipitem id="clipitem-{self.n}"><name>{escape(Path(q).name)}</name><enabled>TRUE</enabled>'
@@ -537,6 +628,26 @@ def txt_escape(t: str) -> str:
     return t.replace("\\", "\\\\").replace(":", r"\:").replace("'", "’").replace("%", r"\%")
 
 
+def ausschnitt_filter(plan: Plan, e: dict, b: int, h: int, auffuellen: bool) -> tuple[str, int, int] | None:
+    """ffmpeg-Kette für feld/ausschnitt/rahmen in der Vorschau (b×h). None = normal einpassen.
+
+    auffuellen=True: auf volles Bild mit Schwarz auffüllen (Hauptspur); sonst nur das Stück plus
+    Position (x, y) für overlay zurückgeben (Überlagerungen)."""
+    pl = plan.platzierung(e)
+    if pl is None or pl["voll"]:
+        return None
+    s = b / plan.breite
+    qx, qy, qw, qh = pl["quelle_fenster"]
+    zx, zy, zw, zh = pl["ziel"]
+    zw_, zh_ = max(int(round(zw * s)), 2), max(int(round(zh * s)), 2)
+    kette = (f"crop={max(int(qw), 2)}:{max(int(qh), 2)}:{int(qx)}:{int(qy)},"
+             f"scale={zw_}:{zh_},setsar=1")
+    x, y = int(round(zx * s)), int(round(zy * s))
+    if auffuellen:
+        return kette + f",pad={b}:{h}:{x}:{y}:black,fps={plan.fps:g},format=yuv420p", 0, 0
+    return kette + ",format=yuva420p", x, y
+
+
 def befehl_vorschau(plan: Plan, ziel: Path, hoehe: int, timecode: bool) -> None:
     brauche("ffmpeg")
     h = hoehe - hoehe % 2
@@ -555,6 +666,8 @@ def befehl_vorschau(plan: Plan, ziel: Path, hoehe: int, timecode: bool) -> None:
             out = tmp / f"seg{i:04d}.mp4"
             d = f"{e['laenge']:.3f}"
             q = e.get("quelle")
+            af_ = ausschnitt_filter(plan, e, b, h, True) if q else None
+            bild = plan.farbfilter(e) + (af_[0] if af_ else passend)
             stille = ["-f", "lavfi", "-t", d, "-i", "anullsrc=r=48000:cl=stereo"]
             if not q:
                 vf = passend
@@ -565,17 +678,17 @@ def befehl_vorschau(plan: Plan, ziel: Path, hoehe: int, timecode: bool) -> None:
                        *stille, "-vf", vf, "-map", "0:v", "-map", "1:a", "-t", d, *venc, *aenc, str(out)]
             elif plan.ist_bild(q):
                 cmd = ["ffmpeg", "-y", "-loop", "1", "-t", d, "-i", str(plan.datei(q)), *stille,
-                       "-vf", plan.farbfilter(e) + passend, "-map", "0:v", "-map", "1:a", "-t", d, *venc, *aenc, str(out)]
+                       "-vf", bild, "-map", "0:v", "-map", "1:a", "-t", d, *venc, *aenc, str(out)]
             else:
                 m = plan.meta(q) or {}
                 hat_ton = m.get("hat_ton") and e.get("ton", True)
                 eingang = ["-ss", f"{e['in']:.3f}", "-t", d, "-i", str(plan.datei(q))]
                 if hat_ton:
                     af = f"volume={float(e.get('pegel_db', 0))}dB,aresample=48000"
-                    cmd = ["ffmpeg", "-y", *eingang, "-vf", plan.farbfilter(e) + passend, "-af", af, "-map", "0:v:0", "-map", "0:a:0",
+                    cmd = ["ffmpeg", "-y", *eingang, "-vf", bild, "-af", af, "-map", "0:v:0", "-map", "0:a:0",
                            "-t", d, *venc, *aenc, str(out)]
                 else:
-                    cmd = ["ffmpeg", "-y", *eingang, *stille, "-vf", plan.farbfilter(e) + passend, "-map", "0:v:0",
+                    cmd = ["ffmpeg", "-y", *eingang, *stille, "-vf", bild, "-map", "0:v:0",
                            "-map", "1:a",
                            "-t", d, *venc, *aenc, str(out)]
             lauf(cmd)
@@ -598,11 +711,9 @@ def befehl_vorschau(plan: Plan, ziel: Path, hoehe: int, timecode: bool) -> None:
                 eingaenge += ["-loop", "1", "-t", d, "-i", str(plan.datei(q))]
             else:
                 eingaenge += ["-ss", f"{e['in']:.3f}", "-t", d, "-i", str(plan.datei(q))]
-            rahmen = e.get("rahmen")  # {"x":0.7,"y":0.05,"breite":0.25} relativ
-            if rahmen:
-                rb = int(b * float(rahmen.get("breite", 0.25))) // 2 * 2
-                skal = f"scale={rb}:-2,format=yuva420p"
-                pos = f"x={int(b * float(rahmen.get('x', 0)))}:y={int(h * float(rahmen.get('y', 0)))}"
+            af_ = ausschnitt_filter(plan, e, b, h, False) if q else None
+            if af_:  # feld / ausschnitt / rahmen – gleiche Rechnung wie die Premiere-Bewegung
+                skal, pos = af_[0], f"x={af_[1]}:y={af_[2]}"
             else:
                 skal = passend.replace("format=yuv420p", "format=yuva420p")
                 pos = "x=0:y=0"
